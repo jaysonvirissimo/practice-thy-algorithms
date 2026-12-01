@@ -144,6 +144,20 @@ number) or `{ type: "choice", choices, value }`. Omit `complexity`, because it w
   `src/data/analysis.test.ts`, which runs each snippet.
 - Persistence: draft answers live in `pta:answers:<key>` and the solved flag in `pta:answered:<key>`.
 
+### Glossary (uncommon / archaic terms)
+
+`shared/glossary.json` maps a key to `{ term, forms, definition, source: { url } }`. Any problem
+(coding or analysis) opts in with `"glossary": ["folio", …]`. `src/data/glossary.ts` resolves the
+keys at load time (an unknown key throws). `ProblemStatement` links the **first** whole-word,
+case-insensitive match of any `forms` entry in the description to a `<dl>` glossary of
+`<dfn>`/`<q cite>`/`<cite>` entries rendered beneath it.
+- Quote the sense that fits the problem **verbatim from English Wiktionary** (CC BY-SA 4.0). Do not
+  paraphrase or write a definition from memory. If no Wiktionary sense fits the period usage, leave
+  the term unglossed (e.g. *pfennig* and *mark* only have modern German-currency senses).
+- List every inflection that appears in the text in `forms` (`sheaves`, `engrossed`). Make sure
+  the first match in the description is the intended sense. `src/data/glossary.test.ts` requires
+  each listed term to appear in its description and each entry to be used by some problem.
+
 ### Result ordering & comparison metadata
 
 - Some problems are order-insensitive (e.g. Group Anagrams, Three Sum). Give each `testCase` one

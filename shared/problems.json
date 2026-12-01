@@ -2091,6 +2091,7 @@
     "kind": "analysis",
     "title": "Florentine Deposit Ledger",
     "description": "A Florentine banking house records its deposits in a bound ledger with ample blank folios. Each folio holds at most one entry, 80 entries currently occupy folios 1 through 80 with no gaps, and any folio can be opened directly by its number. Determine the number of steps each of the following operations requires. Count one step for each direct read of a folio, each inspection of an entry against a sought value, each shift of an entry by one folio, and each write or removal of an entry. The ledger must remain contiguous from the first folio after every operation.",
+    "glossary": ["folio"],
     "parts": [
       {
         "prompt": "Read the entry recorded on a given folio.",
@@ -2151,6 +2152,7 @@
     "kind": "analysis",
     "title": "Masons' Guild Roll",
     "description": "A guild of master masons keeps its roll in numbered places, with room to spare; 60 names currently fill places 1 through 60 with no gaps, and any place is accessible directly by its number. The guild charter forbids listing a mason twice, so the roll behaves as a set: before a name is admitted, the clerk must establish that it is not already present. Assume every newly admitted mason is not yet on the roll. Determine the number of steps each of the following operations requires. Count one step for each direct read of a place, each inspection of a name against a sought value, each shift of a name by one place, and each write or removal of a name. The roll must remain contiguous from the first place after every operation.",
+    "glossary": ["guild", "roll"],
     "parts": [
       {
         "prompt": "Read the name in a given place.",
@@ -2211,6 +2213,7 @@
     "kind": "analysis",
     "title": "The Reeve's Tithe Count",
     "description": "A manorial reeve keeps the tithe roll as a contiguous list of N entries in no particular order, each recording the crop of one sheaf delivered to the tithe barn: wheat, rye, oats, barley, and so forth. The steward requires not merely whether any barley was delivered, but exactly how many barley sheaves appear on the roll, and the reeve tallies them by the procedure below. Count one step for each inspection of an entry against the sought crop. Determine the number of steps that producing the count requires, expressed in terms of N.",
+    "glossary": ["reeve", "tithe", "sheaf", "roll"],
     "code": "function countBarley(roll) {\n  let tally = 0;\n  for (const sheaf of roll) {\n    if (sheaf === \"barley\") {\n      tally += 1;\n    }\n  }\n  return tally;\n}",
     "parts": [
       {
@@ -2239,6 +2242,7 @@
     "kind": "analysis",
     "title": "The Venetian Account Register",
     "description": "A banco on the Rialto keeps the numbers of its accounts in a register sorted in ascending order: [104, 117, 123, 138, 152, 166, 171, 189, 195]. A clerk must locate account 152. Count one step for each inspection of an entry against the sought account number. Two procedures are to be compared. Scanning (linear search) inspects entries in order from the first, stopping at a match. Halving (binary search) inspects the middle entry of the range still under consideration, stopping at a match and otherwise discarding the half of the range that cannot hold the sought number before repeating; each inspection, together with its less-than, equal, or greater-than verdict, is a single step.",
+    "glossary": ["banco"],
     "parts": [
       {
         "prompt": "Scanning from the first entry, how many steps locate account 152?",
@@ -2275,6 +2279,7 @@
     "kind": "analysis",
     "title": "The Jubilee Audit",
     "description": "The auditors of a Roman banking house examine its books on a fixed calendar. An audit falls in every year divisible by 3, except that Holy Years (those divisible by 25) bring such crowds of pilgrims that the audit proceeds only when the Holy Year is also a half-century jubilee, divisible by 50. Thus 1350 and 1377 are audit years, while 1375 and 1378 are not. The clerk decides by the procedure below. Let N be the value of the year supplied, and count one step for each arithmetic operation or comparison on a single number. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["jubilee"],
     "code": "function isAuditYear(year) {\n  return (year % 25 === 0) ? (year % 50 === 0) : (year % 3 === 0);\n}",
     "parts": [
       {
@@ -2303,6 +2308,7 @@
     "kind": "analysis",
     "title": "The Moneychanger's Purse",
     "description": "A moneychanger at the Champagne fairs weighs each coin in a merchant's purse and records the weights, in grains, in an array. To value the purse, the moneychanger totals those weights by the procedure below. Let N be the number of coins in the purse, and count one step for each addition, each comparison, and each visit to a coin. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["moneychanger", "grain"],
     "code": "function purseWeight(coins) {\n  let total = 0;\n  for (const coin of coins) {\n    total += coin;\n  }\n  return total;\n}",
     "parts": [
       {
@@ -2331,6 +2337,7 @@
     "kind": "analysis",
     "title": "The Usurer's Reckoning",
     "description": "A Lombard usurer lends a single florin on ruinous terms: at the close of every season, the sum owed triples. The procedure below determines how many seasons must pass before the debt first reaches at least a given number of florins. A target of 27 florins, for example, is reached after 3 seasons, and a target of 30 florins after 4. Let N be the target number of florins, and count one step for each multiplication, addition, and comparison. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["usurer", "florin"],
     "code": "function seasonsUntilDue(targetFlorins) {\n  let seasons = 0;\n  let owed = 1;\n  while (owed < targetFlorins) {\n    owed *= 3;\n    seasons += 1;\n  }\n  return seasons;\n}",
     "parts": [
       {
@@ -2359,6 +2366,7 @@
     "kind": "analysis",
     "title": "The Assayer's Fair Weight",
     "description": "The assayer of a mint weighs a sample of newly struck coins and lists their weights, in grains, from lightest to heaviest. By the mint's ordinance, the fair weight of the sample is read at a mark one-third of the way up the list: it is the single coin at the mark or, when the number of coins is a multiple of 3, the mean of the three coins around it. The weights [68, 70, 71, 72, 75] thus give a fair weight of 70, as do [66, 69, 70, 71, 72, 74]. The assayer's procedure is given below. Let N be the number of coins in the sample, and count one step for each arithmetic operation, each comparison, and each read of a weight. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["assayer", "grain"],
     "code": "function fairWeight(weights) {\n  const mark = Math.floor(weights.length / 3);\n  if (weights.length % 3 === 0) {\n    return (weights[mark - 1] + weights[mark] + weights[mark + 1]) / 3;\n  }\n  return weights[mark];\n}",
     "parts": [
       {
@@ -2387,6 +2395,7 @@
     "kind": "analysis",
     "title": "The Three Clerks of Lübeck",
     "description": "The counting-house of a Lübeck firm of the Hanse sets three clerks to reconcile a bundle of N bills, and each clerk swears by a different method. The scanning clerk's method takes N steps, the halving clerk's takes log N steps, and the cross-checking clerk's takes N² steps. Here log N means the base-2 logarithm, the number of times N can be halved before it reaches 1, and the bundles are always a power of two in size, so every count is a whole number. For a bundle of 64 bills the scanning clerk needs 64 steps. Determine the number of steps each remaining cell of the table requires: the halving and cross-checking clerks on a bundle of 64 bills, and all three clerks on a bundle of 1,024 bills.",
+    "glossary": ["counting-house", "hanse"],
     "parts": [
       {
         "prompt": "The halving clerk, on a bundle of 64 bills.",
@@ -2439,6 +2448,7 @@
     "kind": "analysis",
     "title": "The Bruges Cross-Reckoning",
     "description": "At the Bruges bourse a clerk reconciles the accounts of the house's correspondents by cross-reckoning: every account is checked against every account, itself included, so that a book of N accounts costs exactly N² steps, one for each check. The clerk, who tallies every check on a slate, reports that reconciling this morning's book required 1,369 steps. Determine how many accounts the book holds.",
+    "glossary": ["bourse"],
     "parts": [
       {
         "prompt": "How many accounts does the book hold?",
@@ -2487,6 +2497,7 @@
     "kind": "analysis",
     "title": "The Notary's Two Estimates",
     "description": "A Sienese notary must have a partnership contract of N clauses engrossed on parchment and invites quotes from two scriveners, each stated in pen strokes. The first scrivener quotes 4N + 16 strokes: four for each clause, plus sixteen for the preamble and the seal. The second quotes 2N² strokes, because every clause must be cross-referenced against every clause, and in both the Latin and the vernacular copies. Express the time complexity of each scrivener's labour in Big O notation.",
+    "glossary": ["scrivener", "engross", "vernacular"],
     "parts": [
       {
         "prompt": "The first scrivener's quote of 4N + 16 strokes.",
@@ -2529,6 +2540,7 @@
     "kind": "analysis",
     "title": "The Exchequer's Doubled Levy",
     "description": "In time of war, the exchequer of a Hanseatic port doubles every customs duty on its roll and then totals the doubled roll to learn what the levy will raise. Duties of [3, 5, 2] marks, for example, double to [6, 10, 4] and raise 20 marks. The exchequer's procedure is given below. Let N be the number of duties on the roll, and count one step for each multiplication, each addition, each entry appended to a list, and each visit to a duty. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["exchequer", "hanseatic", "roll"],
     "code": "function doubledLevy(duties) {\n  const doubled = [];\n  for (const duty of duties) {\n    doubled.push(duty * 2);\n  }\n  let total = 0;\n  for (const duty of doubled) {\n    total += duty;\n  }\n  return total;\n}",
     "parts": [
       {
@@ -2557,6 +2569,7 @@
     "kind": "analysis",
     "title": "The Broker's Alternate Tally",
     "description": "A bill broker on the Rialto keeps a column of bill values, in ducats. To prepare offsetting quotes, the broker takes every other bill in the column, beginning with the first, and records that bill's value added to the value of each bill in the column, its own included. A column of [1, 2, 3] thus yields the sums [2, 3, 4, 4, 5, 6]: the first bill paired with all three, then the third bill paired with all three. The broker's procedure is given below. Let N be the number of bills in the column, and count one step for each comparison, each arithmetic operation, each read of a bill, and each sum recorded. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["ducat"],
     "code": "function alternateTally(bills) {\n  const sums = [];\n  for (let i = 0; i < bills.length; i++) {\n    if (i % 2 === 0) {\n      for (const other of bills) {\n        sums.push(bills[i] + other);\n      }\n    }\n  }\n  return sums;\n}",
     "parts": [
       {
@@ -2585,6 +2598,7 @@
     "kind": "analysis",
     "title": "The Two Tenders of Antwerp",
     "description": "The governors of the Antwerp bourse invite tenders to audit a register of N accounts, each tender stated in steps of labour. The first auditor tenders 3N² + 2N + 1 steps: three for every pairing of one account with another, two more for each account on its own, and one to seal the finished report. The second auditor tenders N + log N steps: one for each account, plus log N steps to find the opening folio by halving the register. Express the time complexity of each auditor's labour in Big O notation.",
+    "glossary": ["bourse", "tender", "folio"],
     "parts": [
       {
         "prompt": "The first auditor's tender of 3N² + 2N + 1 steps.",
@@ -2686,6 +2700,7 @@
     "kind": "analysis",
     "title": "The Genoese Contraband Mark",
     "description": "In the customs house of Genoa, officers letter every bale named on a ship's manifest, and a capital X marks a bale seized as contraband. The harbour clerk decides whether a ship must be detained by the procedure below, so that the manifest \"ABXC\" detains its ship while \"ABxC\", bearing only a lowercase inspection mark, does not. Let N be the number of bales on the manifest, and count one step for each inspection of a letter.",
+    "glossary": ["bale", "manifest"],
     "code": "function hasSeizure(manifest) {\n  let seized = false;\n  for (let i = 0; i < manifest.length; i++) {\n    if (manifest[i] === \"X\") {\n      seized = true;\n    }\n  }\n  return seized;\n}",
     "parts": [
       {
@@ -2722,6 +2737,7 @@
     "kind": "analysis",
     "title": "The Sienese Balanced Row",
     "description": "A Sienese counting-house lays its coin stacks in a row of even length before the evening audit, and the house rule calls the row balanced when the first and last stacks together hold exactly 100 denari, the second and second-to-last likewise, and so on inward to the middle. The row [30, 60, 40, 70] is balanced, for example, while [30, 60, 50, 70] is not. The auditor tests a row by the procedure below. Let N be the number of stacks in the row, and count one step for each read of a stack, each addition, and each comparison. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["counting-house"],
     "code": "function isBalancedRow(stacks) {\n  let left = 0;\n  let right = stacks.length - 1;\n  while (left < stacks.length / 2) {\n    if (stacks[left] + stacks[right] !== 100) {\n      return false;\n    }\n    left += 1;\n    right -= 1;\n  }\n  return true;\n}",
     "parts": [
       {
@@ -2750,6 +2766,7 @@
     "kind": "analysis",
     "title": "The Merged Roll of Two Guilds",
     "description": "When the drapers' and the mercers' guilds of Ghent unite, each brings its roll of dues, already written in ascending order, and the common clerk must produce a single roll in ascending order holding every entry from both. Rolls of [2, 5, 9] and [3, 5, 12, 14] groats, for example, combine into [2, 3, 5, 5, 9, 12, 14]. The clerk works by the procedure below. Let N be the number of entries on the first roll and M the number on the second, and count one step for each comparison and each entry copied onto the new roll. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["draper", "mercer", "guild", "roll"],
     "code": "function mergeRolls(first, second) {\n  const merged = [];\n  let i = 0;\n  let j = 0;\n  while (i < first.length || j < second.length) {\n    if (i >= first.length) {\n      merged.push(second[j]);\n      j += 1;\n    } else if (j >= second.length) {\n      merged.push(first[i]);\n      i += 1;\n    } else if (first[i] < second[j]) {\n      merged.push(first[i]);\n      i += 1;\n    } else {\n      merged.push(second[j]);\n      j += 1;\n    }\n  }\n  return merged;\n}",
     "parts": [
       {
@@ -2778,6 +2795,7 @@
     "kind": "analysis",
     "title": "The Proscribed Mark",
     "description": "The Hanseatic diet has proscribed a certain merchant house, and no ship may leave Lübeck harbour whose manifest bears that house's mark: a run of letters appearing, unbroken and in order, somewhere within the manifest's own line of letters. The mark \"DEF\" is borne by the manifest \"ABCDEFGHI\", for example, while the mark \"DD\" is not. The harbour clerk searches by the procedure below. Let N be the number of letters in the manifest and M the number of letters in the mark, and count one step for each comparison of one letter against another. Express the worst-case time complexity of the procedure in Big O notation.",
+    "glossary": ["diet", "hanseatic", "manifest"],
     "code": "function bearsMark(manifest, mark) {\n  for (let start = 0; start < manifest.length; start++) {\n    let matched = 0;\n    while (matched < mark.length && manifest[start + matched] === mark[matched]) {\n      matched += 1;\n    }\n    if (matched === mark.length) {\n      return true;\n    }\n  }\n  return false;\n}",
     "parts": [
       {
@@ -2834,6 +2852,7 @@
     "kind": "analysis",
     "title": "The Chancery's Lottery of Petitions",
     "description": "A capricious Duke of Urbino will grant a single banking charter this year, and his chancery chooses among the petitions without reading one of them. The clerk lifts off the top half of the pile and burns it, then lifts off the bottom half of what remains and burns that, and continues by turns until a single fortunate petition is left. Of eight petitions numbered 1 to 8 from the top of the pile, petition 6 survives. The procedure is given below. Let N be the number of petitions in the pile, and count one step for each halving of the pile, since the clerk removes a half in a single motion however thick it is. Express the time complexity of the procedure in Big O notation.",
+    "glossary": ["chancery"],
     "code": "function pickPetition(petitions) {\n  let discard = \"top\";\n  while (petitions.length > 1) {\n    const half = Math.floor(petitions.length / 2);\n    if (discard === \"top\") {\n      petitions = petitions.slice(half);\n      discard = \"bottom\";\n    } else {\n      petitions = petitions.slice(0, half);\n      discard = \"top\";\n    }\n  }\n  return petitions[0];\n}",
     "parts": [
       {

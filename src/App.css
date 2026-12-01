@@ -192,6 +192,75 @@
   font-family: var(--font-mono);
 }
 
+/* ---- Glossary -------------------------------------------------------- */
+.gloss-term {
+  color: inherit;
+  text-decoration: underline dotted var(--gold);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.gloss-term:hover,
+.gloss-term:focus-visible {
+  text-decoration-color: var(--rubric);
+}
+
+.glossary {
+  margin: 0 0 1rem;
+  padding: 0.25rem 0 0.25rem 0.9rem;
+  border-left: 3px solid var(--gold);
+}
+
+.glossary-heading {
+  font-size: 1rem;
+  font-weight: 400;
+  margin: 0.4rem 0 0.5rem;
+}
+
+.glossary-list {
+  margin: 0 0 0.5rem;
+  line-height: 1.5;
+}
+
+.glossary-entry {
+  margin-bottom: 0.45rem;
+}
+
+.glossary-entry dt {
+  display: inline;
+  font-weight: 600;
+}
+
+.glossary-entry dt::after {
+  content: ' — ';
+  font-weight: 400;
+}
+
+.glossary-entry dd {
+  display: inline;
+  margin: 0;
+}
+
+.glossary dfn {
+  font-style: normal;
+  scroll-margin-top: 1rem;
+}
+
+.glossary dfn:target {
+  background-color: rgba(184, 134, 11, 0.25);
+  outline: 2px solid rgba(184, 134, 11, 0.5);
+}
+
+.glossary-source,
+.glossary-license {
+  font-size: 0.85em;
+}
+
+.glossary-source a,
+.glossary-license a {
+  color: var(--rubric);
+}
+
 /* ---- Editor toolbar -------------------------------------------------- */
 .editor-toolbar {
   display: flex;

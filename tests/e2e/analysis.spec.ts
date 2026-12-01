@@ -28,3 +28,17 @@ test('solves a Foundations analysis problem and persists the seal', async ({
       .locator('.solved-seal'),
   ).toBeVisible();
 });
+
+test('glosses archaic terms with a linked, cited definition', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Florentine Deposit Ledger/ }).click();
+
+  const glossary = page.getByRole('region', { name: 'Glossary' });
+  await expect(glossary.locator('dfn#gloss-folio')).toHaveText('folio');
+
+  await page.locator('.statement-description a.gloss-term').first().click();
+  await expect(page).toHaveURL(/#gloss-folio$/);
+  await expect(glossary.locator('dfn#gloss-folio')).toBeInViewport();
+});

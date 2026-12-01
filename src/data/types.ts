@@ -38,6 +38,8 @@ export interface RawProblem {
   functionSignatures: Record<string, string>;
   testCases: RawTestCase[];
   hints?: string[];
+  /** Keys into shared/glossary.json for terms in the description. */
+  glossary?: string[];
 }
 
 /** How an analysis part is answered and graded. */
@@ -61,6 +63,8 @@ export interface RawAnalysisProblem {
   code?: string;
   parts: RawAnalysisPart[];
   hints?: string[];
+  /** Keys into shared/glossary.json for terms in the description. */
+  glossary?: string[];
 }
 
 /** Any entry in shared/problems.json. */
@@ -94,6 +98,7 @@ export interface Problem {
   complexity: string;
   testCases: RawTestCase[];
   hints?: string[];
+  glossary?: GlossaryEntry[];
   /** Derived per-language specs (javascript, ruby). */
   languages: Record<Language, LangSpec>;
 }
@@ -106,6 +111,7 @@ export interface AnalysisProblem {
   code?: string;
   parts: RawAnalysisPart[];
   hints?: string[];
+  glossary?: GlossaryEntry[];
 }
 
 // ---------------------------------------------------------------------------
@@ -138,4 +144,17 @@ export interface LanguageRunner {
   init(): Promise<void>;
   run(userCode: string, problem: Problem): Promise<TestRunResult>;
   dispose(): void;
+}
+
+/** A glossed term, resolved from shared/glossary.json. */
+export interface GlossaryEntry {
+  /** Key in shared/glossary.json, e.g. "folio". */
+  key: string;
+  /** Headword as shown in the glossary. */
+  term: string;
+  /** Inflections matched (whole-word, case-insensitive) in the description. */
+  forms: string[];
+  /** The relevant sense, quoted verbatim from the source. */
+  definition: string;
+  source: { url: string };
 }

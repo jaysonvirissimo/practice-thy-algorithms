@@ -6,3 +6,9 @@ declare module '@shared/problems.json' {
   const value: Record<string, RawEntry>;
   export default value;
 }
+
+declare module '@shared/glossary.json' {
+  import type { GlossaryEntry } from './types';
+  const value: Record<string, Omit<GlossaryEntry, 'key'>>;
+  export default value;
+}

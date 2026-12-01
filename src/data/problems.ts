@@ -9,6 +9,7 @@ import type {
   RawProblem,
 } from './types';
 import { isPredefinedType } from './predefinedTypes';
+import { resolveGlossary } from './glossary';
 
 /**
  * Parse a JavaScript or Ruby function signature into its name and argument names.
@@ -99,6 +100,7 @@ function deriveProblem(key: string, raw: RawProblem): Problem {
     complexity: raw.complexity,
     testCases: raw.testCases,
     hints: raw.hints,
+    glossary: resolveGlossary(raw.glossary, key),
     languages: {
       javascript: deriveLangSpec(
         raw.functionSignatures.javascript,
@@ -145,6 +147,7 @@ export const ANALYSIS_PROBLEMS: AnalysisProblem[] = ENTRIES.flatMap(
             code: raw.code,
             parts: raw.parts,
             hints: raw.hints,
+            glossary: resolveGlossary(raw.glossary, key),
           },
         ]
       : [],

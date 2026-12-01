@@ -25,6 +25,8 @@ The Ruby and Python runtimes are downloaded lazily the first time you select tha
 - In-runtime test harness: per-case pass/fail, expected-vs-actual diffs, runtime errors, captured
   `console.log`/`puts`/`print` output, and an infinite-loop timeout.
 - Progressive **hints** for select problems.
+- A **glossary** of uncommon and archaic terms (*folio*, *reeve*, *bourse*, …) beneath problem
+  statements, with each term linked from its first use in the text.
 - Local **persistence** (your code per problem+language, solved status, revealed hints, Foundations
   answers, last language, and the Vim preference) via `localStorage` — everything stays on your
   machine. A **Reset progress** control at the foot of the catalog erases all of it except the
@@ -90,12 +92,19 @@ build time (no code generation step). Each problem entry has:
 - `testCases` (each `{ input, expected, description }`, with an optional
   `comparison.mode` of `exact` | `unordered_array` | `set_equality`);
 - an optional top-level `hints` array (language-agnostic).
+- an optional `glossary` array of keys into `shared/glossary.json` (see below).
 
 Foundations entries instead set `"kind": "analysis"` and carry `title`, `description`, `hints`, an
 optional `code` string (a JavaScript procedure shown under the description), and a `parts` array
 of `{ prompt, answer, explanation? }`. Each `answer` is either
 `{ "type": "integer", "value": 81 }` or `{ "type": "choice", "choices": [...], "value": "N" }`.
 They have no `complexity`, signatures, or test cases, and they never reach a runner.
+
+Glossary terms live in `shared/glossary.json` (`term`, `forms`, `definition`, `source.url`), and a
+problem in either section opts in with `"glossary": ["folio"]`. Each definition quotes the relevant
+sense from [Wiktionary](https://en.wiktionary.org/) word for word, under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and the app credits the source
+beneath every glossary.
 
 Edit the JSON, then verify with `npm run dev` in each language and `npm test`. If you add a problem,
 also add it to the problem list above.
