@@ -9,7 +9,7 @@ describe('App', () => {
     ).toBeInTheDocument();
     // The catalog lists problems from problems.json.
     expect(
-      screen.getByRole('button', { name: /Two Sum/ }),
+      screen.getByRole('button', { name: /Twice-Paid Invoice/ }),
     ).toBeInTheDocument();
   });
 });

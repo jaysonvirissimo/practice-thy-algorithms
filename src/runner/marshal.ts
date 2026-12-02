@@ -15,7 +15,7 @@ export class ListNode {
  * Build a singly linked list from an array of values.
  *
  * When `pos` is a valid index (>= 0), the tail's `next` is wired back to the
- * node at that index, creating a cycle (used by has_cycle). `pos < 0` or
+ * node at that index, creating a cycle (for cycle-detection problems). `pos < 0` or
  * undefined produces an acyclic list. An empty array yields `null`.
  */
 export function arrayToList(values: number[], pos?: number): ListNode | null {

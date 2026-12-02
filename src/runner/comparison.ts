@@ -42,7 +42,7 @@ export function deepEqual(a: unknown, b: unknown): boolean {
 /**
  * Order-insensitive array equality (the original `toEqualUnordered` matcher):
  * sort each nested array, then sort the outer array by JSON string. Handles
- * nested arrays such as three_sum triplets and group_anagrams groups.
+ * nested arrays such as triplets or groups of strings.
  */
 export function equalUnordered(a: unknown, b: unknown): boolean {
   if (!Array.isArray(a) || !Array.isArray(b)) return false;

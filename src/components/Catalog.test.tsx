@@ -8,16 +8,16 @@ beforeEach(() => localStorage.clear());
 
 describe('Catalog', () => {
   it('shows a solved seal only for solved problems and never "Ruby soon"', () => {
-    markSolved('two_sum', 'javascript');
+    markSolved('contains_duplicate', 'javascript');
     render(<Catalog problems={PROBLEMS} onSelect={vi.fn()} />);
 
-    const twoSum = screen.getByRole('button', { name: /Two Sum/ });
-    expect(within(twoSum).getByLabelText('Solved')).toBeInTheDocument();
-    expect(within(twoSum).getByText('JS')).toBeInTheDocument();
+    const invoice = screen.getByRole('button', { name: /Twice-Paid Invoice/ });
+    expect(within(invoice).getByLabelText('Solved')).toBeInTheDocument();
+    expect(within(invoice).getByText('JS')).toBeInTheDocument();
 
     // An unsolved problem has no seal.
-    const reverse = screen.getByRole('button', { name: /Reverse Linked List/ });
-    expect(within(reverse).queryByLabelText('Solved')).not.toBeInTheDocument();
+    const seal = screen.getByRole('button', { name: /Missing Seal/ });
+    expect(within(seal).queryByLabelText('Solved')).not.toBeInTheDocument();
 
     // The stale M1 badge is gone.
     expect(screen.queryByText(/Ruby soon/i)).not.toBeInTheDocument();
@@ -41,7 +41,7 @@ describe('Catalog', () => {
   });
 
   it('erases progress only after the inline confirmation', () => {
-    markSolved('two_sum', 'javascript');
+    markSolved('contains_duplicate', 'javascript');
     markAnalysisSolved('masons_guild_roll');
     render(
       <Catalog
@@ -67,7 +67,7 @@ describe('Catalog', () => {
     fireEvent.click(screen.getByRole('button', { name: /reset progress/i }));
     fireEvent.click(screen.getByTestId('reset-progress-confirm'));
     expect(solvedSeals()).toHaveLength(0);
-    expect(localStorage.getItem('pta:solved:two_sum')).toBeNull();
+    expect(localStorage.getItem('pta:solved:contains_duplicate')).toBeNull();
     expect(localStorage.getItem('pta:answered:masons_guild_roll')).toBeNull();
     expect(screen.getByRole('button', { name: /reset progress/i })).toBeInTheDocument();
   });

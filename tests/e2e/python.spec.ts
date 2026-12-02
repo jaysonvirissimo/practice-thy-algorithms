@@ -14,90 +14,38 @@ async function openPython(page: Page, problemName: RegExp) {
 }
 
 test('runs a correct Python solution to all-pass', async ({ page }) => {
-  await openPython(page, /Two Sum/);
+  await openPython(page, /Twice-Paid Invoice/);
   await setEditorCode(
     page,
-    `def two_sum(nums, target):
-    seen = {}
-    for i, n in enumerate(nums):
-        if target - n in seen:
-            return [seen[target - n], i]
-        seen[n] = i`,
+    `def contains_duplicate(nums):
+    seen = set()
+    for n in nums:
+        if n in seen:
+            return True
+        seen.add(n)
+    return False`,
   );
   await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
+  await expect(page.locator('.solved-banner')).toContainText('6/6 passed');
 });
 
 test('shows failing cases for a wrong Python solution', async ({ page }) => {
-  await openPython(page, /Two Sum/);
-  await setEditorCode(page, `def two_sum(nums, target):\n    return [9, 9]`);
+  await openPython(page, /Twice-Paid Invoice/);
+  await setEditorCode(page, `def contains_duplicate(nums):\n    return False`);
   await page.getByTestId('run-button').click();
   await expect(page.locator('.results-summary.fail')).toBeVisible();
   await expect(page.locator('.case.fail').first()).toBeVisible();
 });
 
-test('runs a Python ListNode solution (reverse_list)', async ({ page }) => {
-  await openPython(page, /Reverse Linked List/);
-  await setEditorCode(
-    page,
-    `def reverse_list(head):
-    prev = None
-    cur = head
-    while cur:
-        nxt = cur.next
-        cur.next = prev
-        prev = cur
-        cur = nxt
-    return prev`,
-  );
-  await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
-});
-
-test('runs a Python unordered solution (three_sum)', async ({ page }) => {
-  await openPython(page, /Three Sum/);
-  await setEditorCode(
-    page,
-    `def three_sum(nums):
-    nums = sorted(nums)
-    res = []
-    for i in range(len(nums) - 2):
-        if i > 0 and nums[i] == nums[i - 1]:
-            continue
-        lo, hi = i + 1, len(nums) - 1
-        while lo < hi:
-            s = nums[i] + nums[lo] + nums[hi]
-            if s < 0:
-                lo += 1
-            elif s > 0:
-                hi -= 1
-            else:
-                res.append([nums[i], nums[lo], nums[hi]])
-                while lo < hi and nums[lo] == nums[lo + 1]:
-                    lo += 1
-                while lo < hi and nums[hi] == nums[hi - 1]:
-                    hi -= 1
-                lo += 1
-                hi -= 1
-    return res`,
-  );
-  await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
-});
-
 test('captures Python print output as stdout', async ({ page }) => {
-  await openPython(page, /Two Sum/);
+  await openPython(page, /Twice-Paid Invoice/);
   await setEditorCode(
     page,
-    `def two_sum(nums, target):
+    `def contains_duplicate(nums):
     print("searching the scroll")
-    seen = {}
-    for i, n in enumerate(nums):
-        if target - n in seen:
-            return [seen[target - n], i]
-        seen[n] = i`,
+    return len(set(nums)) != len(nums)`,
   );
   await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
+  await expect(page.locator('.solved-banner')).toContainText('6/6 passed');
   await expect(page.locator('.stdout')).toContainText('searching the scroll');
 });

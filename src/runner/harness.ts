@@ -120,9 +120,9 @@ export function runHarness(userCode: string, problem: Problem): TestRunResult {
  * Build positional arguments for the user function from a test case's `input`.
  *
  * Prefers `input[argName]`, falling back to positional order (handles cases
- * where the input key diverges from the signature arg name, e.g.
- * maximum_subarray's `array` vs `numbers`). ListNode params are built from their
- * array, using `input.pos` to wire a cycle when present (has_cycle). The `pos`
+ * where an input key diverges from the signature's arg name). ListNode params
+ * are built from their array, using `input.pos` to wire a cycle when present
+ * (cycle-detection problems). The `pos`
  * key is a construction hint, never passed as an argument.
  */
 function marshalArgs(
@@ -140,7 +140,7 @@ function marshalArgs(
       // arrayToList builds fresh nodes, so the source array is never mutated.
       return arrayToList(raw as number[], pos);
     }
-    // Clone so in-place mutation by user code (e.g. nums.sort(), grid flips)
+    // Clone so in-place mutation by user code (e.g. nums.sort())
     // can't corrupt the shared problem data across cases or runs.
     return clone(raw);
   });
