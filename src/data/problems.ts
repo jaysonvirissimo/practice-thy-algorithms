@@ -30,23 +30,48 @@ export function parseSignature(signature: string): {
   functionName: string;
   argNames: string[];
 } {
+  const { functionName, rawArgs } = splitSignature(signature);
+  return {
+    functionName,
+    // Keep declaration order; drop defaults, annotations, and `?`.
+    argNames: rawArgs
+      .map((a) => a.split(/[=:]/)[0].trim().replace(/\?$/, ''))
+      .filter((a) => a.length > 0),
+  };
+}
+
+/**
+ * The bracket-depth scan behind `parseSignature`: the function name, each
+ * top-level argument's raw text (annotations and defaults intact), and the text
+ * after the parameter list's closing `)` (for TypeScript, `: ReturnType`). The
+ * TypeScript checker builds its signature contract from these pieces.
+ */
+export function splitSignature(signature: string): {
+  functionName: string;
+  rawArgs: string[];
+  afterParams: string;
+} {
   const nameMatch = signature.match(/(?:function|def)\s+([A-Za-z0-9_$]+)/);
   const functionName = nameMatch ? nameMatch[1] : '';
 
   const open = signature.indexOf('(');
-  if (open < 0) return { functionName, argNames: [] };
+  if (open < 0) return { functionName, rawArgs: [], afterParams: '' };
 
   // Split the parenthesized list on top-level commas, stopping at the `)` that
   // matches `open` (so a parenthesized return type is never swallowed).
   const rawArgs: string[] = [];
   let depth = 0;
   let current = '';
+  let close = signature.length;
   for (let i = open + 1; i < signature.length; i++) {
     const ch = signature[i];
     const prev = signature[i - 1];
     if (ch === '(' || ch === '[' || ch === '{' || ch === '<') depth++;
     else if (ch === ')' || ch === ']' || ch === '}' || (ch === '>' && prev !== '=')) {
-      if (ch === ')' && depth === 0) break;
+      if (ch === ')' && depth === 0) {
+        close = i;
+        break;
+      }
       depth--;
     }
 
@@ -61,10 +86,8 @@ export function parseSignature(signature: string): {
 
   return {
     functionName,
-    // Keep declaration order; drop defaults, annotations, and `?`.
-    argNames: rawArgs
-      .map((a) => a.split(/[=:]/)[0].trim().replace(/\?$/, ''))
-      .filter((a) => a.length > 0),
+    rawArgs: rawArgs.map((a) => a.trim()).filter((a) => a.length > 0),
+    afterParams: signature.slice(close + 1).trim(),
   };
 }
 
@@ -96,6 +119,7 @@ function deriveLangSpec(
     functionName,
     argNames,
     paramTypes,
+    signature,
     signatureTemplate: signature + body,
     isListNodeReturn: returnType === 'ListNode',
     predefinedTypes,

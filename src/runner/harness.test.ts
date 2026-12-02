@@ -258,7 +258,7 @@ function containsDuplicate(nums: number[]): boolean {
     expect('error' in out).toBe(true);
   });
 
-  it('ignores type errors (types are stripped, not checked)', () => {
+  it('runs despite type errors (the checker reports them separately)', () => {
     const code = ts(`function containsDuplicate(nums: string): number {
   return new Set(nums).size !== nums.length as any;
 }`);

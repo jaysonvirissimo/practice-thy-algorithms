@@ -7,9 +7,11 @@ import {
 import { Compartment, EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { StreamLanguage } from '@codemirror/language';
+import { linter, type Diagnostic } from '@codemirror/lint';
 import { basicSetup } from 'codemirror';
 import type { Extension } from '@codemirror/state';
 import type { Language } from '../data/types';
+import { typeChecker } from '../runner/typecheck/TypeChecker';
 
 export interface EditorHandle {
   /** Replace the entire document (used by reset-to-signature). */
@@ -23,6 +25,11 @@ interface EditorProps {
   onRun: () => void;
   vimEnabled: boolean;
   language: Language;
+  /**
+   * The problem's TypeScript signature when TypeScript is active: enables
+   * as-you-type type-checking against it. Null for every other language.
+   */
+  typeCheckSignature: string | null;
 }
 
 // Each syntax mode (and the Vim layer) is a separate dynamic chunk so they load
@@ -49,17 +56,36 @@ const loadLanguageExtension = async (language: Language): Promise<Extension> => 
   }
 };
 
+/** As-you-type TypeScript diagnostics from the checker worker. */
+const typeCheckLinter = (signature: string): Extension =>
+  linter(
+    async (view) => {
+      const doc = view.state.doc.toString();
+      const found = await typeChecker.check(doc, signature);
+      if (!found) return [];
+      return found.map((d): Diagnostic => ({
+        from: Math.min(d.from, doc.length),
+        to: Math.min(d.to, doc.length),
+        severity: d.severity,
+        message: d.message,
+        source: 'TypeScript',
+      }));
+    },
+    { delay: 500 },
+  );
+
 // Cache the Vim module across editor instances; loaded on first enable.
 let vimModule: typeof import('@replit/codemirror-vim') | null = null;
 
 const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
-  { initialValue, onChange, onRun, vimEnabled, language },
+  { initialValue, onChange, onRun, vimEnabled, language, typeCheckSignature },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const vimCompartment = useRef(new Compartment());
   const languageCompartment = useRef(new Compartment());
+  const lintCompartment = useRef(new Compartment());
 
   // Keep callbacks fresh without recreating the editor / keymap.
   const onChangeRef = useRef(onChange);
@@ -91,6 +117,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           vimCompartment.current.of([]),
           basicSetup,
           languageCompartment.current.of([]),
+          lintCompartment.current.of([]),
           EditorView.updateListener.of((u) => {
             if (u.docChanged) onChangeRef.current(u.state.doc.toString());
           }),
@@ -141,6 +168,15 @@ const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       cancelled = true;
     };
   }, [language]);
+
+  // Type-check TypeScript as it is typed; no linting for other languages.
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: lintCompartment.current.reconfigure(
+        typeCheckSignature ? typeCheckLinter(typeCheckSignature) : [],
+      ),
+    });
+  }, [typeCheckSignature]);
 
   useImperativeHandle(
     ref,

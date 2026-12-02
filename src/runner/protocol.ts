@@ -1,4 +1,5 @@
 import type { LangSpec, RawTestCase, TestRunResult } from '../data/types';
+import type { TypeDiagnostic } from './typecheck/checker';
 import { PROTOCOL_VERSION, type JsFamilyLanguage } from './harness';
 
 /** Main thread → worker (JavaScript / TypeScript). */
@@ -92,3 +93,26 @@ export function errorResult(runtimeError: string): TestRunResult {
     stdout: '',
   };
 }
+
+// --- TypeScript checker protocol -----------------------------------------
+// A persistent worker hosting the TypeScript language service. It only ever
+// returns diagnostics; runs never go through it.
+
+export interface TypecheckInitRequest {
+  type: 'init';
+}
+
+export interface TypecheckCheckRequest {
+  type: 'check';
+  requestId: number;
+  code: string;
+  /** The problem's TypeScript signature, checked as a contract. */
+  signature: string;
+}
+
+export type TypecheckRequest = TypecheckInitRequest | TypecheckCheckRequest;
+
+export type TypecheckResponse =
+  | { type: 'ready' }
+  | { type: 'init-error'; message: string }
+  | { type: 'diagnostics'; requestId: number; diagnostics: TypeDiagnostic[] };

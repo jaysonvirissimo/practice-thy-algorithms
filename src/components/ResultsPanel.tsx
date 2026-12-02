@@ -1,4 +1,5 @@
 import type { CaseResult, TestRunResult } from '../data/types';
+import type { TypeDiagnostic } from '../runner/typecheck/checker';
 
 function display(value: unknown): string {
   if (value === undefined) return '—';
@@ -43,9 +44,33 @@ function CaseRow({ c }: { c: CaseResult }) {
 interface ResultsPanelProps {
   running: boolean;
   result: TestRunResult | null;
+  /** TypeScript type errors for the run: shown, but they never fail it. */
+  typeErrors?: TypeDiagnostic[] | null;
 }
 
-export default function ResultsPanel({ running, result }: ResultsPanelProps) {
+function TypeErrors({ errors }: { errors: TypeDiagnostic[] }) {
+  return (
+    <div className="type-errors" data-testid="type-errors">
+      <p className="type-errors-label">
+        Type errors ({errors.length}) — the tests still ran
+      </p>
+      <ul>
+        {errors.map((d, i) => (
+          <li key={i}>
+            <span className="type-error-line">line {d.line}</span>{' '}
+            <pre>{d.message}</pre>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function ResultsPanel({
+  running,
+  result,
+  typeErrors,
+}: ResultsPanelProps) {
   if (running) {
     return (
       <div className="results">
@@ -68,7 +93,11 @@ export default function ResultsPanel({ running, result }: ResultsPanelProps) {
   const total = result.cases.length;
 
   return (
-    <div className="results">
+    <div
+      className="results"
+      // "checked" once a TypeScript verdict (possibly empty) has arrived.
+      data-typecheck={typeErrors ? 'checked' : undefined}
+    >
       {result.runtimeError ? (
         <div className="runtime-error">
           <strong>Could not run your code:</strong>
@@ -104,6 +133,11 @@ export default function ResultsPanel({ running, result }: ResultsPanelProps) {
             ))}
           </ul>
         </>
+      )}
+
+      {/* Only alongside executed cases: "the tests still ran" must be true. */}
+      {!result.runtimeError && typeErrors && typeErrors.length > 0 && (
+        <TypeErrors errors={typeErrors} />
       )}
 
       {result.stdout && result.stdout.length > 0 && (

@@ -71,3 +71,56 @@ test('reports a TypeScript syntax error', async ({ page }) => {
   await page.getByTestId('run-button').click();
   await expect(page.getByText(/TypeScript syntax error/)).toBeVisible();
 });
+
+const INVOICE_WITH_TYPE_ERROR = `function containsDuplicate(nums: number[]): boolean {
+  const label: number = 'ledger';
+  return new Set(nums).size !== nums.length;
+}`;
+
+test('type errors are underlined and listed, but the tests still run', async ({
+  page,
+}) => {
+  await openTypeScript(page);
+  await setEditorCode(page, INVOICE_WITH_TYPE_ERROR);
+
+  // As-you-type lint (the checker boots in the background on first use).
+  await expect(page.locator('.cm-lintRange-error')).toBeVisible({
+    timeout: 20_000,
+  });
+
+  await page.getByTestId('run-button').click();
+  await expect(page.locator('.solved-banner')).toContainText('6/6 passed');
+  const typeErrors = page.getByTestId('type-errors');
+  await expect(typeErrors).toContainText('line 2');
+  await expect(typeErrors).toContainText(
+    "Type 'string' is not assignable to type 'number'",
+  );
+});
+
+test('a solution that drifts from the signature is reported', async ({ page }) => {
+  await openTypeScript(page);
+  await setEditorCode(
+    page,
+    `function containsDuplicate(nums: string): boolean {
+  return new Set(nums).size !== nums.length;
+}`,
+  );
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('type-errors')).toContainText(
+    "doesn't match the expected signature",
+    { timeout: 20_000 },
+  );
+});
+
+test('a well-typed solution shows no type errors', async ({ page }) => {
+  await openTypeScript(page);
+  await setEditorCode(page, INVOICE_CORRECT_TS);
+  await page.getByTestId('run-button').click();
+  await expect(page.locator('.solved-banner')).toContainText('6/6 passed');
+  // Wait for the verdict, so an empty list means "clean", not "not yet".
+  await expect(page.locator('.results[data-typecheck="checked"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.locator('.cm-lintRange-error')).toHaveCount(0);
+  await expect(page.getByTestId('type-errors')).toHaveCount(0);
+});

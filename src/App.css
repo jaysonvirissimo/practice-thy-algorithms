@@ -467,6 +467,43 @@
   color: var(--rubric);
 }
 
+.type-errors {
+  margin-top: 0.9rem;
+  border-top: 1px dotted var(--gold);
+  padding-top: 0.5rem;
+  color: var(--rubric);
+}
+
+.type-errors-label {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.2rem;
+}
+
+.type-errors ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.type-errors li {
+  margin-top: 0.3rem;
+}
+
+.type-error-line {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.type-errors pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0.1rem 0 0;
+}
+
 .stdout {
   margin-top: 0.9rem;
   border-top: 1px dotted var(--gold);

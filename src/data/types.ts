@@ -90,6 +90,8 @@ export interface LangSpec {
   argNames: string[];
   /** Parameter types positionally aligned with argNames (for ListNode detection). */
   paramTypes: string[];
+  /** The raw signature text from problems.json (TypeScript: the type checker's contract). */
+  signature: string;
   /** Editor seed: the raw signature plus an empty body. */
   signatureTemplate: string;
   /** True when returnType[language] === "ListNode" (serialize result to array). */

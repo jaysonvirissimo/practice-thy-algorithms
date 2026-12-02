@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 *Practice Thy Algorithms* is a **static, in-browser** algorithm-practice app (Vite + React +
 TypeScript), deployed to GitHub Pages. Users solve the bundled problems in **JavaScript, TypeScript,
 Ruby, or Python** and verify them entirely client-side — no backend, no local language toolchains.
-JavaScript runs natively in a Web Worker; TypeScript has its types stripped by Sucrase (no
-type-checking) and then runs exactly like JavaScript; Ruby runs via ruby.wasm; Python runs via Pyodide.
+JavaScript runs natively in a Web Worker; TypeScript has its types stripped by Sucrase and then runs
+exactly like JavaScript, while the in-browser TypeScript compiler type-checks it separately (advisory
+only); Ruby runs via ruby.wasm; Python runs via Pyodide.
 
 > History: this was formerly a multi-language local-CLI repo (Jest / RSpec / unittest per language).
 > That workflow was retired in the browser cutover (M5); its final state is preserved under the
@@ -20,6 +21,7 @@ type-checking) and then runs exactly like JavaScript; Ruby runs via ruby.wasm; P
   - `src/data/` — `problems.ts` (loads `shared/problems.json` via the `@shared` alias and derives a
     typed `Problem` per language), `types.ts`, `storage.ts` (localStorage persistence).
   - `src/runner/` — the execution layer: `index.ts` (`getRunner(language)`), `JsRunner.ts`, `transpile.ts` (TypeScript type-stripping),
+    `typecheck/` (the advisory TypeScript checker: `checker.ts`, `contract.ts`, `libs.ts`, its worker and `TypeChecker.ts` client),
     `comparison.ts`, `marshal.ts`, `harness.ts` (the JS in-runtime harness), `protocol.ts`, and the
     WASM runners `ruby/` and `python/` (each with a `*Runner.ts`, `*.worker.ts`, `prelude.*`,
     `driver.*`, and a `comparison.parity.test.ts`).
@@ -62,7 +64,16 @@ Node 20 only (see `.tool-versions`); Ruby/Python execute in-browser, not locally
   **fresh-per-run** Web Worker (so infinite loops are hard-killed by terminating it; 3 s timeout).
   TypeScript: the same worker lazily loads `src/runner/transpile.ts` (Sucrase), strips the types, and
   calls `runHarness(code, problem, 'typescript')`; a transpile failure is a `TypeScript syntax error`
-  runtime error. Type errors are deliberately ignored.
+  runtime error. Runs never type-check.
+- **TypeScript type-checking (advisory).** `src/runner/typecheck/` runs a `ts.LanguageService` in a
+  persistent worker, booted in the background when TypeScript is selected. It feeds a CodeMirror
+  linter (as you type) and a "Type errors" list under the run's results, but **never blocks a run or
+  affects Solved**. The checker sees only in-memory files: the ES2023 libs (`libs.ts`, no DOM), a
+  `console` declaration, every `PREDEFINED_TYPES[*].typescript` text (so adding a predefined type
+  reaches the checker automatically), a **contract** built from `functionSignatures.typescript`
+  (`const __ptapContract: (params) => ret = fn;`, so a solution whose types drift from the problem
+  is reported at its function name), and the user's code, with `strict: true`. The compiler is
+  about 1 MB gzipped and loads only in that worker.
   Ruby/Python: a `prelude.*` (ListNode + helpers + comparators) loaded once in a **persistent** worker,
   plus a `driver.*` (`__ptap_run`) evaluated per run; on timeout the worker is terminated and the VM
   re-booted next run. Metadata reaches Ruby as base64-in-eval (the bridge can't pass a raw JS string)
@@ -98,7 +109,9 @@ solution in each language) and `npm test`.
    problem needs a `typescript` signature (annotated, e.g. `function f(nums: number[]): boolean`) and
    `returnType`.
 2. Verify a correct solution passes in **all four** languages via `npm run dev`, and add a JS reference
-   solution to `SOLUTIONS` in `src/runner/harness.test.ts` (a test requires one per problem).
+   solution to `SOLUTIONS` in `src/runner/harness.test.ts` and an annotated TS one to `TS_SOLUTIONS`
+   in `src/runner/typecheck/checker.test.ts` (tests require one per problem; the TS one must
+   type-check clean against the signature).
 3. Add the problem to the README's problem list.
 4. If a return is a `ListNode`, set `returnType.<lang>` to `"ListNode"` so the harness serializes it.
 

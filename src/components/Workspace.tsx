@@ -21,6 +21,8 @@ import LanguageSelector from './LanguageSelector';
 import Editor, { type EditorHandle } from './Editor';
 import PredefinedTypes from './PredefinedTypes';
 import ResultsPanel from './ResultsPanel';
+import { typeChecker } from '../runner/typecheck/TypeChecker';
+import type { TypeDiagnostic } from '../runner/typecheck/checker';
 
 const SAVE_DEBOUNCE_MS = 400;
 
@@ -58,6 +60,9 @@ export default function Workspace({
   const [vimEnabled, setVimEnabled] = useState(() => loadVimPref());
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<TestRunResult | null>(null);
+  // TypeScript only: the last run's type errors (advisory; null = no verdict).
+  const [typeErrors, setTypeErrors] = useState<TypeDiagnostic[] | null>(null);
+  const runSeq = useRef(0);
   const [solved, setSolved] = useState(() => isSolved(problem.key));
   const [runtimeLoading, setRuntimeLoading] = useState<
     Partial<Record<Language, boolean>>
@@ -75,9 +80,11 @@ export default function Workspace({
   const runningRef = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Boot a WASM runtime (Ruby/Python). JS/TS are native — no-op.
+  // Boot a WASM runtime (Ruby/Python). JS/TS run natively; TS warms up its
+  // type checker in the background, which never gates Run.
   const ensureRuntime = useCallback(
     (lang: Language) => {
+      if (lang === 'typescript') typeChecker.init().catch(() => {});
       if (lang === 'javascript' || lang === 'typescript') return;
       setRuntimeError((e) => ({ ...e, [lang]: undefined }));
       setRuntimeLoading((l) => ({ ...l, [lang]: true }));
@@ -126,6 +133,17 @@ export default function Workspace({
     if (runningRef.current) return;
     runningRef.current = true;
     setRunning(true);
+    const seq = ++runSeq.current;
+    setTypeErrors(null);
+    if (languageRef.current === 'typescript') {
+      // Checked alongside the run, never in its way: results show at once and
+      // type errors join them when the checker answers.
+      typeChecker
+        .check(codeRef.current, problem.languages.typescript.signature)
+        .then((found) => {
+          if (seq === runSeq.current) setTypeErrors(found);
+        });
+    }
     try {
       const res = await getRunner(languageRef.current).run(
         codeRef.current,
@@ -151,6 +169,8 @@ export default function Workspace({
     setCode(seed);
     editorRef.current?.reset(seed);
     setResult(null);
+    runSeq.current++;
+    setTypeErrors(null);
     saveLastLanguage(next);
     ensureRuntime(next);
   };
@@ -164,6 +184,8 @@ export default function Workspace({
     editorRef.current?.reset(seed);
     setCode(seed);
     setResult(null);
+    runSeq.current++;
+    setTypeErrors(null);
     saveCode(problem.key, language, seed);
   };
 
@@ -238,9 +260,18 @@ export default function Workspace({
           onRun={run}
           vimEnabled={vimEnabled}
           language={language}
+          typeCheckSignature={
+            language === 'typescript'
+              ? problem.languages.typescript.signature
+              : null
+          }
         />
 
-        <ResultsPanel running={running} result={result} />
+        <ResultsPanel
+          running={running}
+          result={result}
+          typeErrors={typeErrors}
+        />
       </div>
     </section>
   );

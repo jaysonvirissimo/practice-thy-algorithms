@@ -12,12 +12,14 @@ A static single-page app (hosted on GitHub Pages) that runs your code and its te
 the browser, across four languages:
 
 - **JavaScript** — executed natively in a Web Worker.
-- **TypeScript** — type annotations are stripped (not type-checked) with
-  [Sucrase](https://github.com/alangpierce/sucrase), then run like JavaScript.
+- **TypeScript** — type annotations are stripped with
+  [Sucrase](https://github.com/alangpierce/sucrase), then run like JavaScript. Alongside, the
+  TypeScript compiler (loaded on first use) type-checks your code as you type and after each run;
+  type errors are shown but never stop the tests from running.
 - **Ruby** — executed via [ruby.wasm](https://github.com/ruby/ruby.wasm) (CRuby → WebAssembly).
 - **Python** — executed via [Pyodide](https://pyodide.org/) (CPython → WebAssembly).
 
-The Ruby and Python runtimes are downloaded lazily the first time you select that language.
+The Ruby and Python runtimes, and the TypeScript type checker, are downloaded lazily the first time you select that language.
 
 ## Features
 
