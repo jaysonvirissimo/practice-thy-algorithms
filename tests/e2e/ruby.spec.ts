@@ -14,96 +14,40 @@ async function openRuby(page: Page, problemName: RegExp) {
 }
 
 test('runs a correct Ruby solution to all-pass', async ({ page }) => {
-  await openRuby(page, /Two Sum/);
+  await openRuby(page, /Twice-Paid Invoice/);
   await setEditorCode(
     page,
-    `def two_sum(nums, target)
+    `def contains_duplicate(nums)
   seen = {}
-  nums.each_with_index do |n, i|
-    return [seen[target - n], i] if seen.key?(target - n)
-    seen[n] = i
+  nums.each do |n|
+    return true if seen.key?(n)
+    seen[n] = true
   end
+  false
 end`,
   );
   await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
+  await expect(page.locator('.solved-banner')).toContainText('6/6 passed');
 });
 
 test('shows failing cases for a wrong Ruby solution', async ({ page }) => {
-  await openRuby(page, /Two Sum/);
-  await setEditorCode(page, `def two_sum(nums, target)\n  [9, 9]\nend`);
+  await openRuby(page, /Twice-Paid Invoice/);
+  await setEditorCode(page, `def contains_duplicate(nums)\n  false\nend`);
   await page.getByTestId('run-button').click();
   await expect(page.locator('.results-summary.fail')).toBeVisible();
   await expect(page.locator('.case.fail').first()).toBeVisible();
 });
 
-test('runs a Ruby ListNode solution (reverse_list)', async ({ page }) => {
-  await openRuby(page, /Reverse Linked List/);
-  await setEditorCode(
-    page,
-    `def reverse_list(head)
-  prev = nil
-  cur = head
-  while cur
-    nxt = cur.next
-    cur.next = prev
-    prev = cur
-    cur = nxt
-  end
-  prev
-end`,
-  );
-  await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
-});
-
-test('runs a Ruby unordered solution (three_sum)', async ({ page }) => {
-  await openRuby(page, /Three Sum/);
-  await setEditorCode(
-    page,
-    `def three_sum(nums)
-  nums = nums.sort
-  res = []
-  (0...nums.length - 2).each do |i|
-    next if i > 0 && nums[i] == nums[i - 1]
-    lo = i + 1
-    hi = nums.length - 1
-    while lo < hi
-      sum = nums[i] + nums[lo] + nums[hi]
-      if sum < 0
-        lo += 1
-      elsif sum > 0
-        hi -= 1
-      else
-        res << [nums[i], nums[lo], nums[hi]]
-        lo += 1 while lo < hi && nums[lo] == nums[lo + 1]
-        hi -= 1 while lo < hi && nums[hi] == nums[hi - 1]
-        lo += 1
-        hi -= 1
-      end
-    end
-  end
-  res
-end`,
-  );
-  await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
-});
-
 test('captures Ruby puts output as stdout', async ({ page }) => {
-  await openRuby(page, /Two Sum/);
+  await openRuby(page, /Twice-Paid Invoice/);
   await setEditorCode(
     page,
-    `def two_sum(nums, target)
+    `def contains_duplicate(nums)
   puts "searching the scroll"
-  seen = {}
-  nums.each_with_index do |n, i|
-    return [seen[target - n], i] if seen.key?(target - n)
-    seen[n] = i
-  end
+  nums.uniq.length != nums.length
 end`,
   );
   await page.getByTestId('run-button').click();
-  await expect(page.locator('.solved-banner')).toContainText('3/3 passed');
+  await expect(page.locator('.solved-banner')).toContainText('6/6 passed');
   await expect(page.locator('.stdout')).toContainText('searching the scroll');
 });

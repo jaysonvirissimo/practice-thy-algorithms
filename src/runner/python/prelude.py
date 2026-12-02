@@ -15,7 +15,7 @@ class ListNode:
 
 def __ptap_array_to_list(values, pos=None):
     """Build a singly linked list from a list. When `pos` is a valid index the
-    tail's `next` is wired back to that node, forming a cycle (has_cycle). A
+    tail's `next` is wired back to that node, forming a cycle (cycle detection). A
     negative/None `pos` or empty list yields an acyclic list / None."""
     if not values:
         return None

@@ -5,5 +5,5 @@ test('landing page loads and shows the catalog', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: /back to problem index/i }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: /Two Sum/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Twice-Paid Invoice/ })).toBeVisible();
 });

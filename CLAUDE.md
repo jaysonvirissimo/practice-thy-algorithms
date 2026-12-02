@@ -51,9 +51,8 @@ Node 20 only (see `.tool-versions`); Ruby/Python execute in-browser, not locally
   (from `parseSignature`), the editor seed template, and an `isListNodeReturn` flag.
 - **Signature is authoritative.** `parseSignature` extracts the function name and argument names/order
   from `functionSignatures[language]`. The JSON `parameters[]` names and the `testCase.input` keys can
-  diverge from the signature (e.g. `two_sum`'s param is `array` but the input key is `nums`;
-  `maximum_subarray`'s JS arg is `numbers` but the input key is `array`). The harness binds arguments
-  **by name, falling back to positional order**, so these mismatches are handled.
+  diverge from the signature. The harness binds arguments **by name, falling back to positional
+  order**, so such mismatches are handled.
 - **Assert in runtime.** Each language verifies natively in its own VM, then returns a structured
   `TestRunResult` (`protocolVersion: 1`, per-case `{description, passed, expected, actual, error?}`,
   `durationMs`, `runtimeError?`, `stdout`). JavaScript: a pure `runHarness` evaluated in a
@@ -66,9 +65,11 @@ Node 20 only (see `.tool-versions`); Ruby/Python execute in-browser, not locally
   implemented in `src/runner/comparison.ts` (JS) and mirrored in each language's prelude comparator.
   Cross-language agreement is guarded by `src/runner/__fixtures__/comparison-vectors.json`, asserted in
   Vitest for JS and by booting the real Ruby/Python VMs in the `comparison.parity.test.ts` suites.
-- **ListNode marshalling.** Linked-list problems (`reverse_linked_list`, `remove_nth_from_end`,
-  `has_cycle`) pass `head` as an array (with `pos` wiring a cycle for `has_cycle`); each runtime builds
-  a ListNode for the call and serializes a ListNode return back to an array. There are no tree problems.
+- **ListNode marshalling.** A problem whose parameter or return type is `ListNode` passes `head` as an
+  array (an optional `input.pos` wires a cycle); each runtime builds a ListNode for the call and
+  serializes a ListNode return back to an array. No current problem uses ListNode (the generic
+  linked-list problems were removed pending house-style rewrites), so the support is exercised by the
+  synthetic problems in `src/runner/__fixtures__/problems.ts`. There are no tree problems.
 - **Persistence (`src/data/storage.ts`).** Per-(problem, language) code, solved status, revealed-hint
   count, last language, and the Vim preference live in `localStorage`. Resilient (all access is
   try/caught — the app works with storage disabled). `clearProgress()` (the catalog's "Reset
@@ -88,7 +89,8 @@ solution in each language) and `npm test`.
    constraints only) and put any technique/performance guidance in a graduated `hints` array — see
    the Problem Description Guidelines below. Python's seeded body is `pass`; Ruby's is an empty `end`;
    JS is an empty brace body — all produced automatically from the signature.
-2. Verify a correct solution passes in **all three** languages via `npm run dev`.
+2. Verify a correct solution passes in **all three** languages via `npm run dev`, and add a JS
+   reference solution to `SOLUTIONS` in `src/runner/harness.test.ts` (a test requires one per problem).
 3. Add the problem to the README's problem list.
 4. If a return is a `ListNode`, set `returnType.<lang>` to `"ListNode"` so the harness serializes it.
 
@@ -110,7 +112,7 @@ division", "at most one valid pair") stay in the description.
 
 **Hints carry the technique.** Put algorithmic/technique guidance and performance directives in the
 optional top-level `hints` array, authored as a graduated 3-hint progression: conceptual nudge → name
-the technique → implementation detail. Follow the `two_sum` entry as the model. Hints render one at a
+the technique → implementation detail. Follow the `contains_duplicate` entry as the model. Hints render one at a
 time through the "Reveal a hint" UI, so the user opts into spoilers rather than reading them in the
 statement.
 
@@ -160,7 +162,7 @@ case-insensitive match of any `forms` entry in the description to a `<dl>` gloss
 
 ### Result ordering & comparison metadata
 
-- Some problems are order-insensitive (e.g. Group Anagrams, Three Sum). Give each `testCase` one
+- Some problems are order-insensitive (e.g. grouping anagrams, finding all zero-sum triplets). Give each `testCase` one
   consistent `expected` value and set `comparison.mode` to `unordered_array` (or `set_equality`) rather
   than trying to enumerate orderings. `exact` is the default.
 - These modes are implemented once in `src/runner/comparison.ts` and mirrored in the Ruby/Python

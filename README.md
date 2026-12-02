@@ -19,7 +19,8 @@ The Ruby and Python runtimes are downloaded lazily the first time you select tha
 
 ## Features
 
-- Browsable catalog of 32 coding problems, including whimsical Medieval/Renaissance finance and regulation exercises.
+- Browsable catalog of coding problems and no-code Foundations exercises, all set in the whimsical world of
+  Medieval and Renaissance finance and regulation.
 - CodeMirror 6 editor seeded with the correct function signature; optional **Vim** keybindings
   and a **reset-to-signature** action.
 - In-runtime test harness: per-case pass/fail, expected-vs-actual diffs, runtime errors, captured
@@ -58,18 +59,11 @@ npm run test:e2e           # Playwright end-to-end (runs the real WASM runtimes)
 
 ## Problem set
 
-All 32 coding problems run in **all three languages** in-browser:
+Every coding problem runs in **all three languages** in-browser:
 
-Two Sum · Unique Paths · Coin Change · The Notary's Twice-Paid Invoice · Best Time to Buy and Sell Stock ·
-Valid Parentheses · Maximum Subarray · Product of Array Except Self · Three Sum · Merge Intervals ·
-Group Anagrams · Reverse Linked List · Detect Cycle in Linked List · Container With Most Water ·
-Find Minimum in Rotated Sorted Array · Longest Repeating Character Replacement ·
-Longest Substring Without Repeating Characters · Number of Islands · Remove Nth Node From End of List ·
-Palindromic Substrings · Pacific Atlantic Water Flow · Minimum Window Substring · Course Schedule ·
-Top K Frequent Elements · Tiered Allocation ·
-Tiered Allocation With Split ·
-The Augsburg Bill Index · The Greatest Balance on the Books · The Customs Clerk's Swift Seizure ·
-The Rialto's Double-Booked Debtors · The Mint's Missing Seal · The Bourse's Lone Underwriter
+The Notary's Twice-Paid Invoice · The Rialto's Double-Booked Debtors · The Mint's Missing Seal ·
+The Bourse's Lone Underwriter · The Augsburg Bill Index · The Greatest Balance on the Books ·
+The Customs Clerk's Swift Seizure
 
 **Foundations** — short no-code exercises in counting the steps that basic operations take and
 stating the Big O of short procedures, answered in the browser and graded per part:

@@ -14,8 +14,8 @@ import { resolveGlossary } from './glossary';
 /**
  * Parse a JavaScript or Ruby function signature into its name and argument names.
  *
- * The JSON `parameters[]` names are occasionally wrong (e.g. two_sum,
- * maximum_subarray), so the signature is the authoritative source. The split is
+ * The JSON `parameters[]` names may differ from the signature's, so the
+ * signature is the authoritative source. The split is
  * bracket-depth aware so default values containing commas survive intact, e.g.
  * `function coinChange(amount, coins = [1, 5, 10, 25])` or
  * `def coin_change(amount, coins = [1, 5, 10, 25])`.
@@ -91,7 +91,8 @@ function deriveLangSpec(
   };
 }
 
-function deriveProblem(key: string, raw: RawProblem): Problem {
+/** Derive the app's Problem from a raw coding entry (exported for test fixtures). */
+export function deriveProblem(key: string, raw: RawProblem): Problem {
   const paramTypes = raw.parameters.map((p) => p.type);
   return {
     key,
