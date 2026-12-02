@@ -94,6 +94,12 @@ Node 20 only (see `.tool-versions`); Ruby/Python execute in-browser, not locally
 
 ## Working with `shared/problems.json`
 
+**House style.** Every problem, coding or Foundations, follows the house style below: whimsical
+Medieval/Renaissance fintech and regtech. Apply it to every new or revised problem even when the request
+doesn't mention it.
+
+@docs/house-style.md
+
 The app consumes the JSON **directly** — there is no code-generation step (the old generators were
 removed at cutover).
 
@@ -117,7 +123,8 @@ solution in each language) and `npm test`.
 
 ### Problem Description Guidelines
 
-Use academic, original phrasing (avoid copying problem statements verbatim):
+Use academic, original phrasing in the house style (see `docs/house-style.md`; avoid copying problem
+statements verbatim):
 
 - Formal vocabulary: "implement", "design", "develop", "construct", "determine".
 - Technical precision: "contiguous subsequence", "distinct shortest paths", "optimal solution".
@@ -137,11 +144,14 @@ the technique → implementation detail. Follow the `contains_duplicate` entry a
 time through the "Reveal a hint" UI, so the user opts into spoilers rather than reading them in the
 statement.
 
-Examples of rephrasing:
-- Instead of "Given an array of integers and a target sum, return the indices…" → "Implement a function
-  that locates a pair of elements within an integer array whose sum equals a specified target value…".
-- Instead of "Find the largest contiguous subarray sum…" → "Design an algorithm to determine the
-  maximum sum achievable from any contiguous subsequence…".
+Examples of rephrasing (scene, then a formal specification sentence):
+- Instead of "Given an array of integers, return true if any value appears twice…" → "A Florentine
+  notary swears that every invoice in his payment register was settled only once, though his new
+  velvet hat has aroused the auditors' suspicions. Implement a function that, given the register as
+  an array of integer invoice numbers, returns true if any number appears more than once…".
+- Instead of "Find the maximum value in an array…" → "A Lucchese banking house keeps a book of
+  balances, one per client… Implement a function that, given the balances as an array of integers,
+  returns the greatest balance recorded."
 
 Keep complete requirements/constraints; be clear despite the formal tone; make it distinct from common
 online statements.

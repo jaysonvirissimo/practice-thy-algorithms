@@ -82,6 +82,9 @@ Triple Voyage · The Chancery's Lottery of Petitions
 
 ## Editing or adding problems
 
+Every problem is written in the house style (whimsical Medieval/Renaissance fintech and regtech),
+described in [`docs/house-style.md`](docs/house-style.md).
+
 `shared/problems.json` is the **single source of truth** — the app consumes it directly at
 build time (no code generation step). Each problem entry has:
 
