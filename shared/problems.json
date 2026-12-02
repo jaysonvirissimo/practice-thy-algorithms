@@ -12,11 +12,13 @@
     ],
     "returnType": {
       "javascript": "boolean",
+      "typescript": "boolean",
       "ruby": "boolean",
       "python": "boolean"
     },
     "functionSignatures": {
       "javascript": "function containsDuplicate(nums)",
+      "typescript": "function containsDuplicate(nums: number[]): boolean",
       "ruby": "def contains_duplicate(nums)",
       "python": "def contains_duplicate(nums)"
     },
@@ -82,11 +84,13 @@
     ],
     "returnType": {
       "javascript": "array<integer>",
+      "typescript": "array<integer>",
       "ruby": "array<integer>",
       "python": "list<integer>"
     },
     "functionSignatures": {
       "javascript": "function intersectAccounts(firstRoll, secondRoll)",
+      "typescript": "function intersectAccounts(firstRoll: number[], secondRoll: number[]): number[]",
       "ruby": "def intersect_accounts(firstRoll, secondRoll)",
       "python": "def intersect_accounts(firstRoll, secondRoll)"
     },
@@ -149,9 +153,10 @@
         "description": "Inspection record containing every lowercase assayer's seal except one"
       }
     ],
-    "returnType": { "javascript": "string", "ruby": "string", "python": "string" },
+    "returnType": { "javascript": "string", "typescript": "string", "ruby": "string", "python": "string" },
     "functionSignatures": {
       "javascript": "function missingSeal(marks)",
+      "typescript": "function missingSeal(marks: string): string",
       "ruby": "def missing_seal(marks)",
       "python": "def missing_seal(marks)"
     },
@@ -199,9 +204,10 @@
         "description": "Merchant stamps in their original order on the shipping bond"
       }
     ],
-    "returnType": { "javascript": "string", "ruby": "string", "python": "string" },
+    "returnType": { "javascript": "string", "typescript": "string", "ruby": "string", "python": "string" },
     "functionSignatures": {
       "javascript": "function firstLoneUnderwriter(marks)",
+      "typescript": "function firstLoneUnderwriter(marks: string): string",
       "ruby": "def first_lone_underwriter(marks)",
       "python": "def first_lone_underwriter(marks)"
     },
@@ -276,11 +282,13 @@
     ],
     "returnType": {
       "javascript": "integer",
+      "typescript": "integer",
       "ruby": "integer",
       "python": "integer"
     },
     "functionSignatures": {
       "javascript": "function findBill(billNumbers, sought)",
+      "typescript": "function findBill(billNumbers: number[], sought: number): number",
       "ruby": "def find_bill(bill_numbers, sought)",
       "python": "def find_bill(bill_numbers, sought)"
     },
@@ -355,11 +363,13 @@
     ],
     "returnType": {
       "javascript": "integer",
+      "typescript": "integer",
       "ruby": "integer",
       "python": "integer"
     },
     "functionSignatures": {
       "javascript": "function greatestBalance(balances)",
+      "typescript": "function greatestBalance(balances: number[]): number",
       "ruby": "def greatest_balance(balances)",
       "python": "def greatest_balance(balances)"
     },
@@ -424,11 +434,13 @@
     ],
     "returnType": {
       "javascript": "boolean",
+      "typescript": "boolean",
       "ruby": "boolean",
       "python": "boolean"
     },
     "functionSignatures": {
       "javascript": "function hasSeizure(manifest)",
+      "typescript": "function hasSeizure(manifest: string): boolean",
       "ruby": "def has_seizure(manifest)",
       "python": "def has_seizure(manifest)"
     },

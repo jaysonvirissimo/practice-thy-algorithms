@@ -22,11 +22,13 @@ export const pairSum = fixture('fixture_pair_sum', {
   ],
   returnType: {
     javascript: 'array<integer>',
+    typescript: 'array<integer>',
     ruby: 'array<integer>',
     python: 'list<integer>',
   },
   functionSignatures: {
     javascript: 'function pairSum(nums, target)',
+    typescript: 'function pairSum(nums: number[], target: number): number[]',
     ruby: 'def pair_sum(nums, target)',
     python: 'def pair_sum(nums, target)',
   },
@@ -45,11 +47,13 @@ export const zeroTriplets = fixture('fixture_zero_triplets', {
   parameters: [{ name: 'nums', type: 'array<integer>', description: 'Integers' }],
   returnType: {
     javascript: 'array<array<integer>>',
+    typescript: 'array<array<integer>>',
     ruby: 'array<array<integer>>',
     python: 'list<list<integer>>',
   },
   functionSignatures: {
     javascript: 'function zeroTriplets(nums)',
+    typescript: 'function zeroTriplets(nums: number[]): number[][]',
     ruby: 'def zero_triplets(nums)',
     python: 'def zero_triplets(nums)',
   },
@@ -75,9 +79,10 @@ export const reverseList = fixture('fixture_reverse_list', {
   description: 'Reverse a singly linked list.',
   complexity: 'O(n)',
   parameters: [{ name: 'head', type: 'ListNode', description: 'List head' }],
-  returnType: { javascript: 'ListNode', ruby: 'ListNode', python: 'ListNode' },
+  returnType: { javascript: 'ListNode', typescript: 'ListNode', ruby: 'ListNode', python: 'ListNode' },
   functionSignatures: {
     javascript: 'function reverseList(head)',
+    typescript: 'function reverseList(head: ListNode | null): ListNode | null',
     ruby: 'def reverse_list(head)',
     python: 'def reverse_list(head)',
   },
@@ -96,9 +101,10 @@ export const dropFromEnd = fixture('fixture_drop_from_end', {
     { name: 'head', type: 'ListNode', description: 'List head' },
     { name: 'n', type: 'integer', description: 'Position from the end' },
   ],
-  returnType: { javascript: 'ListNode', ruby: 'ListNode', python: 'ListNode' },
+  returnType: { javascript: 'ListNode', typescript: 'ListNode', ruby: 'ListNode', python: 'ListNode' },
   functionSignatures: {
     javascript: 'function dropFromEnd(head, n)',
+    typescript: 'function dropFromEnd(head: ListNode | null, n: number): ListNode | null',
     ruby: 'def drop_from_end(head, n)',
     python: 'def drop_from_end(head, n)',
   },
@@ -114,9 +120,10 @@ export const detectCycle = fixture('fixture_detect_cycle', {
   description: 'Determine whether a linked list contains a cycle.',
   complexity: 'O(n)',
   parameters: [{ name: 'head', type: 'ListNode', description: 'List head' }],
-  returnType: { javascript: 'boolean', ruby: 'boolean', python: 'boolean' },
+  returnType: { javascript: 'boolean', typescript: 'boolean', ruby: 'boolean', python: 'boolean' },
   functionSignatures: {
     javascript: 'function detectCycle(head)',
+    typescript: 'function detectCycle(head: ListNode | null): boolean',
     ruby: 'def detect_cycle(head)',
     python: 'def detect_cycle(head)',
   },

@@ -5,9 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Overview
 
 *Practice Thy Algorithms* is a **static, in-browser** algorithm-practice app (Vite + React +
-TypeScript), deployed to GitHub Pages. Users solve the bundled problems in **JavaScript, Ruby, or
-Python** and verify them entirely client-side — no backend, no local language toolchains. JavaScript
-runs natively in a Web Worker; Ruby runs via ruby.wasm; Python runs via Pyodide.
+TypeScript), deployed to GitHub Pages. Users solve the bundled problems in **JavaScript, TypeScript,
+Ruby, or Python** and verify them entirely client-side — no backend, no local language toolchains.
+JavaScript runs natively in a Web Worker; TypeScript has its types stripped by Sucrase (no
+type-checking) and then runs exactly like JavaScript; Ruby runs via ruby.wasm; Python runs via Pyodide.
 
 > History: this was formerly a multi-language local-CLI repo (Jest / RSpec / unittest per language).
 > That workflow was retired in the browser cutover (M5); its final state is preserved under the
@@ -18,7 +19,7 @@ runs natively in a Web Worker; Ruby runs via ruby.wasm; Python runs via Pyodide.
 - `index.html`, `src/` — the browser app:
   - `src/data/` — `problems.ts` (loads `shared/problems.json` via the `@shared` alias and derives a
     typed `Problem` per language), `types.ts`, `storage.ts` (localStorage persistence).
-  - `src/runner/` — the execution layer: `index.ts` (`getRunner(language)`), `JsRunner.ts`,
+  - `src/runner/` — the execution layer: `index.ts` (`getRunner(language)`), `JsRunner.ts`, `transpile.ts` (TypeScript type-stripping),
     `comparison.ts`, `marshal.ts`, `harness.ts` (the JS in-runtime harness), `protocol.ts`, and the
     WASM runners `ruby/` and `python/` (each with a `*Runner.ts`, `*.worker.ts`, `prelude.*`,
     `driver.*`, and a `comparison.parity.test.ts`).
@@ -52,11 +53,16 @@ Node 20 only (see `.tool-versions`); Ruby/Python execute in-browser, not locally
 - **Signature is authoritative.** `parseSignature` extracts the function name and argument names/order
   from `functionSignatures[language]`. The JSON `parameters[]` names and the `testCase.input` keys can
   diverge from the signature. The harness binds arguments **by name, falling back to positional
-  order**, so such mismatches are handled.
+  order**, so such mismatches are handled. `parseSignature` also strips TypeScript annotations, `?`
+  markers, and defaults, so the TS and JS signatures of a problem must bind the same argument names
+  (asserted in `src/data/problems.test.ts`).
 - **Assert in runtime.** Each language verifies natively in its own VM, then returns a structured
   `TestRunResult` (`protocolVersion: 1`, per-case `{description, passed, expected, actual, error?}`,
   `durationMs`, `runtimeError?`, `stdout`). JavaScript: a pure `runHarness` evaluated in a
   **fresh-per-run** Web Worker (so infinite loops are hard-killed by terminating it; 3 s timeout).
+  TypeScript: the same worker lazily loads `src/runner/transpile.ts` (Sucrase), strips the types, and
+  calls `runHarness(code, problem, 'typescript')`; a transpile failure is a `TypeScript syntax error`
+  runtime error. Type errors are deliberately ignored.
   Ruby/Python: a `prelude.*` (ListNode + helpers + comparators) loaded once in a **persistent** worker,
   plus a `driver.*` (`__ptap_run`) evaluated per run; on timeout the worker is terminated and the VM
   re-booted next run. Metadata reaches Ruby as base64-in-eval (the bridge can't pass a raw JS string)
@@ -88,9 +94,11 @@ solution in each language) and `npm test`.
    `parameters`, and `testCases`. Keep the `description` prescription-free (problem definition +
    constraints only) and put any technique/performance guidance in a graduated `hints` array — see
    the Problem Description Guidelines below. Python's seeded body is `pass`; Ruby's is an empty `end`;
-   JS is an empty brace body — all produced automatically from the signature.
-2. Verify a correct solution passes in **all three** languages via `npm run dev`, and add a JS
-   reference solution to `SOLUTIONS` in `src/runner/harness.test.ts` (a test requires one per problem).
+   JS and TS are an empty brace body — all produced automatically from the signature. Every coding
+   problem needs a `typescript` signature (annotated, e.g. `function f(nums: number[]): boolean`) and
+   `returnType`.
+2. Verify a correct solution passes in **all four** languages via `npm run dev`, and add a JS reference
+   solution to `SOLUTIONS` in `src/runner/harness.test.ts` (a test requires one per problem).
 3. Add the problem to the README's problem list.
 4. If a return is a `ListNode`, set `returnType.<lang>` to `"ListNode"` so the harness serializes it.
 
@@ -167,4 +175,4 @@ case-insensitive match of any `forms` entry in the description to a `<dl>` gloss
   than trying to enumerate orderings. `exact` is the default.
 - These modes are implemented once in `src/runner/comparison.ts` and mirrored in the Ruby/Python
   preludes; if you change comparator behavior, add/adjust a vector in
-  `src/runner/__fixtures__/comparison-vectors.json` so the parity tests keep all three languages aligned.
+  `src/runner/__fixtures__/comparison-vectors.json` so the parity tests keep all languages aligned.

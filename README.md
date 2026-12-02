@@ -9,9 +9,11 @@ test cases instantly, client-side.
 ## What it is
 
 A static single-page app (hosted on GitHub Pages) that runs your code and its test cases in
-the browser, across three languages:
+the browser, across four languages:
 
 - **JavaScript** — executed natively in a Web Worker.
+- **TypeScript** — type annotations are stripped (not type-checked) with
+  [Sucrase](https://github.com/alangpierce/sucrase), then run like JavaScript.
 - **Ruby** — executed via [ruby.wasm](https://github.com/ruby/ruby.wasm) (CRuby → WebAssembly).
 - **Python** — executed via [Pyodide](https://pyodide.org/) (CPython → WebAssembly).
 
@@ -38,7 +40,7 @@ The Ruby and Python runtimes are downloaded lazily the first time you select tha
 
 1. Open the [live site](https://jaysonvirissimo.github.io/practice-thy-algorithms/).
 2. Choose a problem from the catalog.
-3. Choose a language (JavaScript / Ruby / Python). The first Ruby or Python run lazily downloads
+3. Choose a language (JavaScript / TypeScript / Ruby / Python). The first Ruby or Python run lazily downloads
    that runtime (one-time, multi-MB).
 4. Write your solution and press **Run** (or ⌘/Ctrl+Enter). Solved problems get a ✓ in the catalog.
 
@@ -59,7 +61,7 @@ npm run test:e2e           # Playwright end-to-end (runs the real WASM runtimes)
 
 ## Problem set
 
-Every coding problem runs in **all three languages** in-browser:
+Every coding problem runs in **all four languages** in-browser:
 
 The Notary's Twice-Paid Invoice · The Rialto's Double-Booked Debtors · The Mint's Missing Seal ·
 The Bourse's Lone Underwriter · The Augsburg Bill Index · The Greatest Balance on the Books ·
@@ -82,7 +84,7 @@ Triple Voyage · The Chancery's Lottery of Petitions
 build time (no code generation step). Each problem entry has:
 
 - `title`, `description`, `complexity`, `parameters`;
-- `functionSignatures` and `returnType`, keyed per language (`javascript` / `ruby` / `python`);
+- `functionSignatures` and `returnType`, keyed per language (`javascript` / `typescript` / `ruby` / `python`);
 - `testCases` (each `{ input, expected, description }`, with an optional
   `comparison.mode` of `exact` | `unordered_array` | `set_equality`);
 - an optional top-level `hints` array (language-agnostic).
@@ -107,7 +109,7 @@ also add it to the problem list above.
 
 - `src/data/` — loads `problems.json` (`@shared` alias) and the `localStorage` persistence layer.
 - `src/runner/` — a common `LanguageRunner` contract and the **assert-in-runtime** test harness:
-  JavaScript runs in a fresh-per-run Web Worker; Ruby and Python run in persistent WASM workers
+  JavaScript (and TypeScript, once its types are stripped) runs in a fresh-per-run Web Worker; Ruby and Python run in persistent WASM workers
   (terminated and re-booted on timeout). Comparators are kept consistent across languages by a
   shared `comparison-vectors.json` parity fixture.
 - `src/components/` — the React UI (catalog, editor, results, hints).

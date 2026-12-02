@@ -38,6 +38,9 @@ export default defineConfig({
     // ruby.wasm and Pyodide ship large prebuilt assets; let Vite serve them
     // as-is rather than trying to pre-bundle pyodide.asm.js etc.
     exclude: ['@ruby/wasm-wasi', '@ruby/3.4-wasm-wasi', 'pyodide'],
+    // Sucrase is only reached through the JS worker's dynamic import, which the
+    // dev server would otherwise discover late and answer with a full reload.
+    include: ['sucrase'],
   },
   build: {
     rollupOptions: {

@@ -2,10 +2,9 @@
 // app stays fully functional when storage is unavailable (private mode, quota,
 // SSR): reads return defaults, writes no-op. Nothing here throws.
 
-import type { Language } from './types';
+import { LANGUAGES, type Language } from './types';
 
 const PREFIX = 'pta:';
-const LANGUAGES: readonly Language[] = ['javascript', 'ruby', 'python'];
 
 function isLanguage(value: unknown): value is Language {
   return typeof value === 'string' && (LANGUAGES as readonly string[]).includes(value);

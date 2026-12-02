@@ -19,6 +19,15 @@ export const PREDEFINED_TYPES: Record<
 > = {
   ListNode: {
     javascript: `class ListNode {
+  val;
+  next;
+
+  constructor(val, next) {
+    this.val = val === undefined ? 0 : val;
+    this.next = next === undefined ? null : next;
+  }
+}`,
+    typescript: `class ListNode {
   val: number;
   next: ListNode | null;
 

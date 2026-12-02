@@ -7,7 +7,9 @@ import { PythonRunner } from './python/PythonRunner';
 export function getRunner(language: Language): LanguageRunner | null {
   switch (language) {
     case 'javascript':
-      return new JsRunner();
+      return new JsRunner('javascript');
+    case 'typescript':
+      return new JsRunner('typescript');
     case 'ruby':
       return new RubyRunner();
     case 'python':

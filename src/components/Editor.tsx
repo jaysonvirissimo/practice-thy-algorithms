@@ -38,6 +38,10 @@ const loadLanguageExtension = async (language: Language): Promise<Extension> => 
       const { python } = await import('@codemirror/lang-python');
       return python();
     }
+    case 'typescript': {
+      const { javascript } = await import('@codemirror/lang-javascript');
+      return javascript({ typescript: true });
+    }
     default: {
       const { javascript } = await import('@codemirror/lang-javascript');
       return javascript();

@@ -1,4 +1,7 @@
 import type { LangSpec, Problem, TestRunResult, CaseResult } from '../data/types';
+
+/** The languages the JS harness executes (TypeScript arrives already type-stripped). */
+export type JsFamilyLanguage = 'javascript' | 'typescript';
 import { compare } from './comparison';
 import { arrayToList, listToArray, serializeForDisplay } from './marshal';
 
@@ -25,11 +28,18 @@ function errToString(err: unknown): string {
  * structured-clone-safe result. Pure and synchronous: no worker/postMessage, so
  * the same function runs under Vitest on the main thread and inside the worker.
  *
+ * `language` picks which signature's LangSpec to bind against; TypeScript code
+ * must already have had its types stripped (see transpile.ts).
+ *
  * It cannot interrupt an infinite loop — the hard timeout lives in JsRunner,
  * which terminates the worker.
  */
-export function runHarness(userCode: string, problem: Problem): TestRunResult {
-  const spec = problem.languages.javascript;
+export function runHarness(
+  userCode: string,
+  problem: Problem,
+  language: JsFamilyLanguage = 'javascript',
+): TestRunResult {
+  const spec = problem.languages[language];
   const start =
     typeof performance !== 'undefined' ? performance.now() : Date.now();
 

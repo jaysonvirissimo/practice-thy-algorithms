@@ -1,4 +1,5 @@
 import { getProblem } from '../data/problems';
+import type { Problem, TestRunResult } from '../data/types';
 import { runHarness } from './harness';
 import { errorResult, type RunRequest, type RunResponse } from './protocol';
 
@@ -9,23 +10,33 @@ const ctx = self as unknown as {
   postMessage: (message: RunResponse) => void;
 };
 
-ctx.onmessage = (e) => {
-  const { requestId, userCode, problemKey } = e.data;
+ctx.onmessage = async (e) => {
+  const { requestId, userCode, problemKey, language } = e.data;
   const problem = getProblem(problemKey);
 
   const result = problem
-    ? safeRun(userCode, problem)
+    ? await safeRun(userCode, problem, language)
     : errorResult(`Unknown problem: ${problemKey}`);
 
   ctx.postMessage({ type: 'result', requestId, result });
 };
 
-function safeRun(
+async function safeRun(
   userCode: string,
-  problem: NonNullable<ReturnType<typeof getProblem>>,
-) {
+  problem: Problem,
+  language: RunRequest['language'],
+): Promise<TestRunResult> {
   try {
-    return runHarness(userCode, problem);
+    if (language === 'typescript') {
+      // Loaded on demand so the transpiler never weighs on JavaScript runs.
+      const { stripTypes } = await import('./transpile');
+      const stripped = stripTypes(userCode);
+      if ('error' in stripped) {
+        return errorResult(`TypeScript syntax error: ${stripped.error}`);
+      }
+      return runHarness(stripped.code, problem, 'typescript');
+    }
+    return runHarness(userCode, problem, 'javascript');
   } catch (err) {
     return errorResult(err instanceof Error ? err.message : String(err));
   }
