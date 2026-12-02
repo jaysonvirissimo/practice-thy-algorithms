@@ -1,12 +1,14 @@
 import type { LangSpec, RawTestCase, TestRunResult } from '../data/types';
-import { PROTOCOL_VERSION } from './harness';
+import { PROTOCOL_VERSION, type JsFamilyLanguage } from './harness';
 
-/** Main thread → worker (JavaScript). */
+/** Main thread → worker (JavaScript / TypeScript). */
 export interface RunRequest {
   type: 'run';
   requestId: number;
   userCode: string;
   problemKey: string;
+  /** TypeScript code is type-stripped in the worker before the harness runs. */
+  language: JsFamilyLanguage;
 }
 
 /** Worker → main thread (shared success response). */

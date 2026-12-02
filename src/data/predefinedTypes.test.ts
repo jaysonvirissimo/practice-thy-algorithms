@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { getProblem } from './problems';
 import { isPredefinedType } from './predefinedTypes';
-import type { Language } from './types';
+import { LANGUAGES } from './types';
 import {
   detectCycle,
   dropFromEnd,
   reverseList,
 } from '../runner/__fixtures__/problems';
-
-const LANGUAGES: Language[] = ['javascript', 'ruby', 'python'];
 
 describe('isPredefinedType', () => {
   it('is true for catalog types', () => {

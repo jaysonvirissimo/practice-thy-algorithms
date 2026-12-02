@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import type { Language, RawEntry } from '../../src/data/types';
+import { LANGUAGES, type Language, type RawEntry } from '../../src/data/types';
 import { setEditorCode } from './helpers';
 
 const rawProblems = JSON.parse(
@@ -19,6 +19,14 @@ const exercises: {
     solutions: {
       javascript: `function containsDuplicate(nums) {
   const seen = new Set();
+  for (const number of nums) {
+    if (seen.has(number)) return true;
+    seen.add(number);
+  }
+  return false;
+}`,
+      typescript: `function containsDuplicate(nums: number[]): boolean {
+  const seen = new Set<number>();
   for (const number of nums) {
     if (seen.has(number)) return true;
     seen.add(number);
@@ -48,6 +56,17 @@ end`,
       javascript: `function intersectAccounts(firstRoll, secondRoll) {
   const remaining = new Set(secondRoll);
   const result = [];
+  for (const account of firstRoll) {
+    if (remaining.has(account)) {
+      result.push(account);
+      remaining.delete(account);
+    }
+  }
+  return result;
+}`,
+      typescript: `function intersectAccounts(firstRoll: number[], secondRoll: number[]): number[] {
+  const remaining = new Set<number>(secondRoll);
+  const result: number[] = [];
   for (const account of firstRoll) {
     if (remaining.has(account)) {
       result.push(account);
@@ -90,6 +109,16 @@ end`,
     if (!seen.has(seal)) return seal;
   }
 }`,
+      typescript: `function missingSeal(marks: string): string {
+  const seen = new Set<string>();
+  for (const mark of marks) {
+    if (mark >= 'a' && mark <= 'z') seen.add(mark);
+  }
+  for (const seal of 'abcdefghijklmnopqrstuvwxyz') {
+    if (!seen.has(seal)) return seal;
+  }
+  return '';
+}`,
       ruby: `def missing_seal(marks)
   seen = {}
   marks.each_char do |mark|
@@ -120,6 +149,14 @@ end`,
   }
   return '';
 }`,
+      typescript: `function firstLoneUnderwriter(marks: string): string {
+  const counts = new Map<string, number>();
+  for (const mark of marks) counts.set(mark, (counts.get(mark) ?? 0) + 1);
+  for (const mark of marks) {
+    if (counts.get(mark) === 1) return mark;
+  }
+  return '';
+}`,
       ruby: `def first_lone_underwriter(marks)
   counts = Hash.new(0)
   marks.each_char { |mark| counts[mark] += 1 }
@@ -142,6 +179,7 @@ end`,
 
 const languageLabels: Record<Language, string> = {
   javascript: 'JavaScript',
+  typescript: 'TypeScript',
   ruby: 'Ruby',
   python: 'Python',
 };
@@ -149,7 +187,7 @@ const languageLabels: Record<Language, string> = {
 for (const exercise of exercises) {
   const problem = rawProblems[exercise.key];
   if (!('testCases' in problem)) throw new Error(`${exercise.key} is not a coding problem`);
-  for (const language of ['javascript', 'ruby', 'python'] as const) {
+  for (const language of LANGUAGES) {
     test(`${problem.title} passes in ${languageLabels[language]}`, async ({ page }) => {
       await page.goto('/');
       await page.getByRole('button', { name: new RegExp(problem.title) }).click();

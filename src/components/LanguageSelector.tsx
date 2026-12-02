@@ -2,6 +2,7 @@ import type { Language } from '../data/types';
 
 const OPTIONS: { id: Language; label: string }[] = [
   { id: 'javascript', label: 'JavaScript' },
+  { id: 'typescript', label: 'TypeScript' },
   { id: 'ruby', label: 'Ruby' },
   { id: 'python', label: 'Python' },
 ];

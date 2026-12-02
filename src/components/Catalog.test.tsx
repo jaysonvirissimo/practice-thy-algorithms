@@ -8,12 +8,12 @@ beforeEach(() => localStorage.clear());
 
 describe('Catalog', () => {
   it('shows a solved seal only for solved problems and never "Ruby soon"', () => {
-    markSolved('contains_duplicate', 'javascript');
+    markSolved('contains_duplicate', 'typescript');
     render(<Catalog problems={PROBLEMS} onSelect={vi.fn()} />);
 
     const invoice = screen.getByRole('button', { name: /Twice-Paid Invoice/ });
     expect(within(invoice).getByLabelText('Solved')).toBeInTheDocument();
-    expect(within(invoice).getByText('JS')).toBeInTheDocument();
+    expect(within(invoice).getByText('TS')).toBeInTheDocument();
 
     // An unsolved problem has no seal.
     const seal = screen.getByRole('button', { name: /Missing Seal/ });
@@ -41,7 +41,7 @@ describe('Catalog', () => {
   });
 
   it('erases progress only after the inline confirmation', () => {
-    markSolved('contains_duplicate', 'javascript');
+    markSolved('contains_duplicate', 'typescript');
     markAnalysisSolved('masons_guild_roll');
     render(
       <Catalog

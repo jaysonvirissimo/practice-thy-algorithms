@@ -26,6 +26,7 @@ const SAVE_DEBOUNCE_MS = 400;
 
 const LANG_LABEL: Record<Language, string> = {
   javascript: 'JavaScript',
+  typescript: 'TypeScript',
   ruby: 'Ruby',
   python: 'Python',
 };
@@ -74,10 +75,10 @@ export default function Workspace({
   const runningRef = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Boot a WASM runtime (Ruby/Python). JS is native — no-op.
+  // Boot a WASM runtime (Ruby/Python). JS/TS are native — no-op.
   const ensureRuntime = useCallback(
     (lang: Language) => {
-      if (lang === 'javascript') return;
+      if (lang === 'javascript' || lang === 'typescript') return;
       setRuntimeError((e) => ({ ...e, [lang]: undefined }));
       setRuntimeLoading((l) => ({ ...l, [lang]: true }));
       getRunner(lang)

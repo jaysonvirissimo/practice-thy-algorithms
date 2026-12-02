@@ -8,6 +8,7 @@ import {
 
 const LANG_ABBR: Record<string, string> = {
   javascript: 'JS',
+  typescript: 'TS',
   ruby: 'Rb',
   python: 'Py',
 };

@@ -1,7 +1,15 @@
 // Type contracts shared across the data, runner, and UI layers.
 
-/** Languages the app can run in-browser (JS native, Ruby/Python via WASM). */
-export type Language = 'javascript' | 'ruby' | 'python';
+/** Languages the app can run in-browser (JS/TS native, Ruby/Python via WASM). */
+export type Language = 'javascript' | 'typescript' | 'ruby' | 'python';
+
+/** Every Language, in display order. */
+export const LANGUAGES: readonly Language[] = [
+  'javascript',
+  'typescript',
+  'ruby',
+  'python',
+];
 
 export type ComparisonMode = 'exact' | 'unordered_array' | 'set_equality';
 
@@ -91,7 +99,7 @@ export interface LangSpec {
 }
 
 export interface Problem {
-  /** snake_case key from problems.json, e.g. "two_sum". */
+  /** snake_case key from problems.json, e.g. "contains_duplicate". */
   key: string;
   title: string;
   description: string;
@@ -99,7 +107,7 @@ export interface Problem {
   testCases: RawTestCase[];
   hints?: string[];
   glossary?: GlossaryEntry[];
-  /** Derived per-language specs (javascript, ruby). */
+  /** Derived per-language specs, one per Language. */
   languages: Record<Language, LangSpec>;
 }
 

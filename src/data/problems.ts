@@ -8,17 +8,23 @@ import type {
   RawEntry,
   RawProblem,
 } from './types';
+import { LANGUAGES } from './types';
 import { isPredefinedType } from './predefinedTypes';
 import { resolveGlossary } from './glossary';
 
 /**
- * Parse a JavaScript or Ruby function signature into its name and argument names.
+ * Parse a JavaScript, TypeScript, Ruby, or Python function signature into its
+ * name and argument names.
  *
- * The JSON `parameters[]` names may differ from the signature's, so the
- * signature is the authoritative source. The split is
- * bracket-depth aware so default values containing commas survive intact, e.g.
- * `function coinChange(amount, coins = [1, 5, 10, 25])` or
- * `def coin_change(amount, coins = [1, 5, 10, 25])`.
+ * The JSON `parameters[]` names may differ from the signature's (e.g.
+ * array_intersection names its params `firstRoll`/`secondRoll`), so the
+ * signature is the authoritative source. The scan is bracket-depth aware so
+ * default values and type annotations containing commas or parentheses survive
+ * intact, e.g. `function coinChange(amount, coins = [1, 5, 10, 25])`,
+ * `def coin_change(amount, coins = [1, 5, 10, 25])`, or
+ * `function tally(counts: Map<string, number[]>): (number | null)`. Each argument
+ * is cut at its first top-level `=` (default) or `:` (TS annotation), and a
+ * TS optional marker (`n?`) is dropped.
  */
 export function parseSignature(signature: string): {
   functionName: string;
@@ -28,31 +34,36 @@ export function parseSignature(signature: string): {
   const functionName = nameMatch ? nameMatch[1] : '';
 
   const open = signature.indexOf('(');
-  const close = signature.lastIndexOf(')');
-  const argList =
-    open >= 0 && close > open ? signature.slice(open + 1, close) : '';
+  if (open < 0) return { functionName, argNames: [] };
 
-  const argNames: string[] = [];
+  // Split the parenthesized list on top-level commas, stopping at the `)` that
+  // matches `open` (so a parenthesized return type is never swallowed).
+  const rawArgs: string[] = [];
   let depth = 0;
   let current = '';
-  for (const ch of argList) {
-    if (ch === '(' || ch === '[' || ch === '{') depth++;
-    else if (ch === ')' || ch === ']' || ch === '}') depth--;
+  for (let i = open + 1; i < signature.length; i++) {
+    const ch = signature[i];
+    const prev = signature[i - 1];
+    if (ch === '(' || ch === '[' || ch === '{' || ch === '<') depth++;
+    else if (ch === ')' || ch === ']' || ch === '}' || (ch === '>' && prev !== '=')) {
+      if (ch === ')' && depth === 0) break;
+      depth--;
+    }
 
     if (ch === ',' && depth === 0) {
-      argNames.push(current);
+      rawArgs.push(current);
       current = '';
     } else {
       current += ch;
     }
   }
-  if (current.trim()) argNames.push(current);
+  if (current.trim()) rawArgs.push(current);
 
   return {
     functionName,
-    // Strip default values (`= ...`) and whitespace; keep declaration order.
-    argNames: argNames
-      .map((a) => a.split('=')[0].trim())
+    // Keep declaration order; drop defaults, annotations, and `?`.
+    argNames: rawArgs
+      .map((a) => a.split(/[=:]/)[0].trim().replace(/\?$/, ''))
       .filter((a) => a.length > 0),
   };
 }
@@ -65,7 +76,7 @@ function deriveLangSpec(
 ): LangSpec {
   const { functionName, argNames } = parseSignature(signature);
   // Ruby needs an `end`; Python needs a colon + indented body (`pass` so the
-  // bare template parses and runs); JS needs a brace body (M1 seed preserved).
+  // bare template parses and runs); JS and TS need a brace body.
   const body =
     language === 'ruby'
       ? `\n  \nend\n`
@@ -94,6 +105,18 @@ function deriveLangSpec(
 /** Derive the app's Problem from a raw coding entry (exported for test fixtures). */
 export function deriveProblem(key: string, raw: RawProblem): Problem {
   const paramTypes = raw.parameters.map((p) => p.type);
+  const languages = Object.fromEntries(
+    LANGUAGES.map((language) => {
+      const signature = raw.functionSignatures[language];
+      if (!signature) {
+        throw new Error(`Problem "${key}" has no ${language} signature`);
+      }
+      return [
+        language,
+        deriveLangSpec(signature, paramTypes, raw.returnType[language], language),
+      ];
+    }),
+  ) as Record<Language, LangSpec>;
   return {
     key,
     title: raw.title,
@@ -102,26 +125,7 @@ export function deriveProblem(key: string, raw: RawProblem): Problem {
     testCases: raw.testCases,
     hints: raw.hints,
     glossary: resolveGlossary(raw.glossary, key),
-    languages: {
-      javascript: deriveLangSpec(
-        raw.functionSignatures.javascript,
-        paramTypes,
-        raw.returnType.javascript,
-        'javascript',
-      ),
-      ruby: deriveLangSpec(
-        raw.functionSignatures.ruby,
-        paramTypes,
-        raw.returnType.ruby,
-        'ruby',
-      ),
-      python: deriveLangSpec(
-        raw.functionSignatures.python,
-        paramTypes,
-        raw.returnType.python,
-        'python',
-      ),
-    },
+    languages,
   };
 }
 

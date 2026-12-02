@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { runHarness } from './harness';
+import { stripTypes } from './transpile';
 import { PROBLEMS, getProblem } from '../data/problems';
 import type { Problem } from '../data/types';
 import {
@@ -14,6 +15,13 @@ function problem(key: string): Problem {
   const p = getProblem(key);
   if (!p) throw new Error(`missing problem ${key}`);
   return p;
+}
+
+/** Strip TS types as the worker does, failing the test on a transpile error. */
+function ts(code: string): string {
+  const out = stripTypes(code);
+  if ('error' in out) throw new Error(out.error);
+  return out.code;
 }
 
 // Reference solutions for every problem in shared/problems.json, named to match
@@ -209,5 +217,53 @@ describe('runHarness failure modes', () => {
     const result = runHarness(code, pairSum);
     expect(result.passed).toBe(true);
     expect(result.stdout).toContain('debugging');
+  });
+});
+
+describe('runHarness with type-stripped TypeScript', () => {
+  it('passes an annotated solution with interfaces, generics, and assertions', () => {
+    const code = ts(`interface Ledger { seen: Set<number> }
+function containsDuplicate(nums: number[]): boolean {
+  const ledger: Ledger = { seen: new Set<number>() };
+  for (const n of nums) {
+    if (ledger.seen.has(n)) return true;
+    ledger.seen.add(n as number);
+  }
+  return false;
+}`);
+    expectAllPass(
+      runHarness(code, problem('contains_duplicate'), 'typescript'),
+    );
+  });
+
+  it('passes a ListNode solution annotated with the predefined type', () => {
+    const code = ts(`function reverseList(head: ListNode | null): ListNode | null {
+  let prev: ListNode | null = null;
+  let cur = head;
+  while (cur) { const n = cur.next; cur.next = prev; prev = cur; cur = n; }
+  return prev;
+}`);
+    expectAllPass(runHarness(code, reverseList, 'typescript'));
+  });
+
+  it('runs the TS editor seed and fails cleanly', () => {
+    const seed = problem('contains_duplicate').languages.typescript.signatureTemplate;
+    const result = runHarness(ts(seed), problem('contains_duplicate'), 'typescript');
+    expect(result.runtimeError).toBeUndefined();
+    expect(result.passed).toBe(false);
+  });
+
+  it('reports a TypeScript syntax error from the transpiler', () => {
+    const out = stripTypes('function containsDuplicate(nums: number[] {');
+    expect('error' in out).toBe(true);
+  });
+
+  it('ignores type errors (types are stripped, not checked)', () => {
+    const code = ts(`function containsDuplicate(nums: string): number {
+  return new Set(nums).size !== nums.length as any;
+}`);
+    expectAllPass(
+      runHarness(code, problem('contains_duplicate'), 'typescript'),
+    );
   });
 });
